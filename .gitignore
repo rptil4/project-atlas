@@ -1,0 +1,35 @@
+# Flutter
+frontend/.dart_tool/
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+
+# Android
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/**/build/
+
+# Java / Spring Boot
+backend/target/
+*.class
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / local configuration
+.env
+.env.*
+application-local.properties
+application-local.yml
+
+# Temporary files
+*.tmp
+*.temp
