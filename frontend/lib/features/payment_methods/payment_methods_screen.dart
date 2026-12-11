@@ -118,6 +118,27 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
 
                     if (name.isEmpty) return;
 
+                    final duplicate = _methods.any((existing) {
+                      final sameRecord = method != null &&
+                          (existing['id'] as num?)?.toInt() ==
+                              (method['id'] as num?)?.toInt();
+                      if (sameRecord) return false;
+                      return (existing['name'] ?? '')
+                                  .toString()
+                                  .trim()
+                                  .toLowerCase() ==
+                              name.toLowerCase() &&
+                          (existing['type'] ?? '').toString() == selectedType;
+                    });
+                    if (duplicate) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        const SnackBar(
+                          content: Text('This payment method already exists.'),
+                        ),
+                      );
+                      return;
+                    }
+
                     setDialogState(() => saving = true);
                     try {
                       if (method == null) {
