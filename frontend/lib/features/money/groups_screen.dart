@@ -58,6 +58,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            bool saving = false;
             return AlertDialog(
               title: const Text('Create Group'),
 
@@ -131,7 +132,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                 ),
 
                 FilledButton(
-                  onPressed: () async {
+                  onPressed: saving ? null : () async {
                     final name = nameController.text.trim();
 
                     if (name.isEmpty) {
@@ -141,6 +142,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       return;
                     }
 
+                    setDialogState(() => saving = true);
                     try {
                       await _service.createGroup(
                         name: name,
@@ -152,13 +154,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       Navigator.pop(dialogContext, true);
                     } catch (e) {
                       if (!dialogContext.mounted) return;
+                      setDialogState(() => saving = false);
 
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
                         SnackBar(content: Text('Could not create group: $e')),
                       );
                     }
                   },
-                  child: const Text('Create'),
+                  child: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Create'),
                 ),
               ],
             );
