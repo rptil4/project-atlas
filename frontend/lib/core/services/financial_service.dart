@@ -3,7 +3,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class FinancialService {
-  static const String _baseUrl = 'http://localhost:8080/api/v1';
+  // Override per environment with --dart-define=ATLAS_API_BASE_URL=... .
+  // localhost is not reachable from a physical Android/iOS device.
+  static const String _baseUrl = String.fromEnvironment(
+    'ATLAS_API_BASE_URL',
+    defaultValue: 'https://project-atlas-production-e3926e7b.up.railway.app/api/v1',
+  );
 
   Future<List<Map<String, dynamic>>> getExpenses() async {
     final response = await http.get(Uri.parse('$_baseUrl/expenses'));
