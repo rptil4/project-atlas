@@ -243,6 +243,43 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   return;
                 }
 
+                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\\s+'), ' ');
+                final normalizedPhone = phoneController.text.replaceAll(RegExp(r'\\D'), '');
+                final normalizedEmail = emailController.text.trim().toLowerCase();
+                final duplicate = _people.cast<Map>().any((existing) {
+                  final sameRecord = isEditing &&
+                      (existing['id'] as num?)?.toInt() ==
+                          (person['id'] as num?)?.toInt();
+                  if (sameRecord) return false;
+
+                  final existingName = (existing['name'] ?? '')
+                      .toString().trim().toLowerCase()
+                      .replaceAll(RegExp(r'\\s+'), ' ');
+                  final existingPhone = (existing['phone'] ?? '')
+                      .toString().replaceAll(RegExp(r'\\D'), '');
+                  final existingEmail = (existing['email'] ?? '')
+                      .toString().trim().toLowerCase();
+
+                  final sameName = normalizedName.isNotEmpty &&
+                      existingName == normalizedName;
+                  final samePhone = normalizedPhone.isNotEmpty &&
+                      existingPhone.isNotEmpty &&
+                      existingPhone == normalizedPhone;
+                  final sameEmail = normalizedEmail.isNotEmpty &&
+                      existingEmail.isNotEmpty &&
+                      existingEmail == normalizedEmail;
+                  return sameName || samePhone || sameEmail;
+                });
+
+                if (duplicate) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('This person already exists in your list.'),
+                    ),
+                  );
+                  return;
+                }
+
                 setDialogState(() => saving = true);
                 try {
                   if (isEditing) {
