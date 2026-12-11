@@ -56,9 +56,9 @@ class _GroupsScreenState extends State<GroupsScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
+        bool saving = false;
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            bool saving = false;
             return AlertDialog(
               title: const Text('Create Group'),
 
