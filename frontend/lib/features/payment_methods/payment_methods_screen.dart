@@ -70,9 +70,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
+        bool saving = false;
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            bool saving = false;
             return AlertDialog(
               title: Text(
                 method == null ? 'Add payment method' : 'Edit payment method',
