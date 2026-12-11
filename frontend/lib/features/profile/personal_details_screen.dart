@@ -1,0 +1,302 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class PersonalDetailsScreen extends StatefulWidget {
+  const PersonalDetailsScreen({super.key});
+
+  @override
+  State<PersonalDetailsScreen> createState() => _PersonalDetailsScreenState();
+}
+
+class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
+  final _formKey = GlobalKey<FormState>();
+
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _occupationController = TextEditingController();
+  final _cityController = TextEditingController();
+
+  String? _dateOfBirth;
+  bool _loading = true;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDetails();
+  }
+
+  Future<void> _loadDetails() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    setState(() {
+      _nameController.text = prefs.getString('profile_name') ?? '';
+      _emailController.text = prefs.getString('profile_email') ?? '';
+      _phoneController.text = prefs.getString('profile_phone') ?? '';
+      _occupationController.text = prefs.getString('profile_occupation') ?? '';
+      _cityController.text = prefs.getString('profile_city') ?? '';
+      _dateOfBirth = prefs.getString('profile_dob');
+      _loading = false;
+    });
+  }
+
+  Future<void> _selectDate() async {
+    DateTime initialDate = DateTime(1995);
+
+    if (_dateOfBirth != null) {
+      final parts = _dateOfBirth!.split('-');
+
+      if (parts.length == 3) {
+        initialDate = DateTime(
+          int.tryParse(parts[2]) ?? 1995,
+          int.tryParse(parts[1]) ?? 1,
+          int.tryParse(parts[0]) ?? 1,
+        );
+      }
+    }
+
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1940),
+      lastDate: DateTime.now(),
+      helpText: 'Select your date of birth',
+    );
+
+    if (selected == null) return;
+
+    setState(() {
+      _dateOfBirth =
+          '${selected.day.toString().padLeft(2, '0')}-'
+          '${selected.month.toString().padLeft(2, '0')}-'
+          '${selected.year}';
+    });
+  }
+
+  Future<void> _saveDetails() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _saving = true;
+    });
+
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('profile_name', _nameController.text.trim());
+
+    await prefs.setString('profile_email', _emailController.text.trim());
+
+    await prefs.setString('profile_phone', _phoneController.text.trim());
+
+    await prefs.setString(
+      'profile_occupation',
+      _occupationController.text.trim(),
+    );
+
+    await prefs.setString('profile_city', _cityController.text.trim());
+
+    if (_dateOfBirth != null) {
+      await prefs.setString('profile_dob', _dateOfBirth!);
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _saving = false;
+    });
+
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Personal details saved')));
+
+    Navigator.pop(context, true);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _occupationController.dispose();
+    _cityController.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _decoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      filled: true,
+      fillColor: Theme.of(context).colorScheme.surface,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: Color(0xFF167D7F), width: 2),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Personal Details')),
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
+            children: [
+              Center(
+                child: Container(
+                  width: 86,
+                  height: 86,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF167D7F),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      _nameController.text.isNotEmpty
+                          ? _nameController.text[0].toUpperCase()
+                          : '?',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              _sectionTitle('Basic information'),
+
+              TextFormField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _decoration(
+                  'Full name',
+                  Icons.person_outline_rounded,
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter your name';
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 14),
+
+              TextFormField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _decoration('Email', Icons.email_outlined),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter your email';
+                  }
+
+                  if (!value.contains('@')) {
+                    return 'Enter a valid email';
+                  }
+
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 14),
+
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: _decoration('Phone number', Icons.phone_outlined),
+              ),
+
+              _sectionTitle('Additional information'),
+
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: _selectDate,
+                child: InputDecorator(
+                  decoration: _decoration('Date of birth', Icons.cake_outlined),
+                  child: Text(
+                    _dateOfBirth ?? 'Select date',
+                    style: TextStyle(
+                      color: _dateOfBirth == null ? Colors.grey.shade600 : null,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              TextFormField(
+                controller: _occupationController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _decoration(
+                  'Occupation',
+                  Icons.work_outline_rounded,
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              TextFormField(
+                controller: _cityController,
+                textCapitalization: TextCapitalization.words,
+                decoration: _decoration('City', Icons.location_city_outlined),
+              ),
+
+              const SizedBox(height: 30),
+
+              SizedBox(
+                height: 54,
+                child: FilledButton.icon(
+                  onPressed: _saving ? null : _saveDetails,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save_outlined),
+                  label: Text(_saving ? 'Saving...' : 'Save details'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF167D7F),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

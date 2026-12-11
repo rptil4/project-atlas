@@ -1,0 +1,739 @@
+import 'package:flutter/material.dart';
+
+import '../../core/services/financial_service.dart';
+import '../expenses/expense_history_screen.dart';
+import '../smart_action/smart_action_screen.dart';
+import '../budget/budget_screen.dart';
+import '../budget/recurring_bills_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final FinancialService _financialService = FinancialService();
+
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  List<Map<String, dynamic>> _expenses = [];
+  List<Map<String, dynamic>> _incomes = [];
+  Map<String, dynamic>? _budget;
+  List<Map<String, dynamic>> _categoryBudgets = [];
+  List<Map<String, dynamic>> _recurringBills = [];
+  double _getCategoryBudget(String category) {
+    final budget = _categoryBudgets.where(
+      (item) => item['category'] == category,
+    );
+
+    if (budget.isEmpty) return 0;
+
+    return (budget.first['amount'] as num?)?.toDouble() ?? 0;
+  }
+
+  double _getCategorySpent(String category) {
+    return _expenses.fold<double>(0, (total, expense) {
+      if (expense['category'] != category) {
+        return total;
+      }
+
+      return total + ((expense['amount'] as num?)?.toDouble() ?? 0);
+    });
+  }
+
+  double _getCategoryRemaining(String category) {
+    return _getCategoryBudget(category) - _getCategorySpent(category);
+  }
+
+  double get _budgetAmount {
+    return (_budget?['amount'] as num?)?.toDouble() ?? 0;
+  }
+
+  double get _budgetRemaining {
+    return _budgetAmount - _totalExpenses;
+  }
+
+  double get _budgetProgress {
+    if (_budgetAmount <= 0) return 0;
+
+    return (_totalExpenses / _budgetAmount).clamp(0.0, 1.0);
+  }
+
+  double get _totalExpenses {
+    return _expenses.fold<double>(
+      0,
+      (total, expense) =>
+          total + ((expense['amount'] as num?)?.toDouble() ?? 0),
+    );
+  }
+
+  double get _totalIncome {
+    return _incomes.fold<double>(
+      0,
+      (total, income) => total + ((income['amount'] as num?)?.toDouble() ?? 0),
+    );
+  }
+
+  double get _availableBalance {
+    return _totalIncome - _totalExpenses;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadExpenses();
+  }
+
+  Future<void> _loadExpenses() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final expenses = await _financialService.getExpenses();
+      final incomes = await _financialService.getIncomes();
+      final budget = await _financialService.getBudget('2026-08');
+      final categoryBudgets = await _financialService.getCategoryBudgets(
+        '2026-08',
+      );
+      final recurringBills = await _financialService.getRecurringBills();
+
+      debugPrint('HOME BUDGET API RESULT: $budget');
+
+      if (!mounted) return;
+
+      setState(() {
+        _expenses = List<Map<String, dynamic>>.from(expenses).reversed.toList();
+
+        _incomes = List<Map<String, dynamic>>.from(incomes).reversed.toList();
+
+        _budget = budget == null ? null : Map<String, dynamic>.from(budget);
+
+        _categoryBudgets = categoryBudgets;
+
+        _recurringBills = recurringBills
+            .where((bill) => bill['active'] == true)
+            .toList();
+
+        _isLoading = false;
+      });
+
+      debugPrint('HOME BUDGET STORED: $_budget');
+      debugPrint('HOME BUDGET AMOUNT: $_budgetAmount');
+    } catch (e) {
+      debugPrint('HOME LOAD ERROR: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Could not load your financial data.';
+      });
+    }
+  }
+
+  String _formatAmount(double amount) {
+    return '₹${amount.toStringAsFixed(0)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: _loadExpenses,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              const SizedBox(height: 20),
+              _buildMonthSelector(),
+              const SizedBox(height: 16),
+              _buildBalanceCard(context),
+              const SizedBox(height: 20),
+              _buildMoneySummary(context),
+              const SizedBox(height: 24),
+              _buildSectionTitle(context, 'Budget'),
+              const SizedBox(height: 12),
+              _buildBudgetCard(context),
+              const SizedBox(height: 16),
+              _buildCategoryBudgetCard(context),
+              const SizedBox(height: 16),
+              _buildRecurringBillsCard(context),
+              const SizedBox(height: 24),
+              _buildSectionTitle(
+                context,
+                'Recent transactions',
+                actionText: 'View all',
+              ),
+              const SizedBox(height: 12),
+              _buildTransactionsCard(context),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  double get _monthlyBillsTotal {
+    return _recurringBills.fold<double>(0, (total, bill) {
+      final amount = (bill['amount'] as num?)?.toDouble() ?? 0;
+
+      final frequency = (bill['frequency'] as String? ?? 'MONTHLY')
+          .toUpperCase();
+
+      switch (frequency) {
+        case 'MONTHLY':
+          return total + amount;
+
+        case 'YEARLY':
+          return total + (amount / 12);
+
+        default:
+          return total;
+      }
+    });
+  }
+
+  Widget _buildRecurringBillsCard(BuildContext context) {
+    final count = _recurringBills.length;
+    final total = _monthlyBillsTotal;
+
+    return GestureDetector(
+      onTap: () async {
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const RecurringBillsScreen()),
+        );
+
+        if (mounted) {
+          _loadExpenses();
+        }
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F4F4),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(
+                Icons.receipt_long_outlined,
+                color: Color(0xFF167D7F),
+              ),
+            ),
+
+            const SizedBox(width: 14),
+
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Recurring bills',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+
+                  const SizedBox(height: 5),
+
+                  Text(
+                    count == 0
+                        ? 'No active bills'
+                        : '$count active bill${count == 1 ? '' : 's'}',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                  ),
+
+                  if (count > 0) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      '${_formatAmount(total)} / month',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+
+            const Icon(Icons.chevron_right, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Good morning 👋',
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: Colors.black54),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Your financial overview',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.black12),
+          ),
+          child: const Icon(Icons.notifications_none),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMonthSelector() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Icon(Icons.chevron_left),
+          Text(
+            'August 2026',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+          ),
+          Icon(Icons.chevron_right),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBalanceCard(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF167D7F),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Available balance',
+            style: TextStyle(color: Colors.white70, fontSize: 14),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _isLoading ? '...' : _formatAmount(_availableBalance),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 36,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Icon(Icons.trending_up, color: Colors.white70, size: 18),
+              const SizedBox(width: 6),
+              Text(
+                _isLoading
+                    ? 'Loading your finances...'
+                    : '${_formatAmount(_totalExpenses)} spent this month',
+                style: const TextStyle(color: Colors.white70),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMoneySummary(BuildContext context) {
+    return Row(
+      children: [
+        // INCOME
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const IncomeScreen()),
+              ).then((_) {
+                _loadExpenses();
+              });
+            },
+            child: _SummaryCard(
+              title: 'Income',
+              value: _isLoading ? '...' : _formatAmount(_totalIncome),
+              icon: Icons.south_west,
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        // EXPENSES
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ExpenseHistoryScreen()),
+              ).then((_) {
+                _loadExpenses();
+              });
+            },
+            child: _SummaryCard(
+              title: 'Expenses',
+              value: _isLoading ? '...' : _formatAmount(_totalExpenses),
+              icon: Icons.north_east,
+            ),
+          ),
+        ),
+
+        const SizedBox(width: 12),
+
+        // SAVED
+        Expanded(
+          child: _SummaryCard(
+            title: 'Saved',
+            value: _isLoading ? '...' : _formatAmount(_availableBalance),
+            icon: Icons.savings_outlined,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionTitle(
+    BuildContext context,
+    String title, {
+    String? actionText,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        if (actionText != null)
+          TextButton(onPressed: () {}, child: Text(actionText)),
+      ],
+    );
+  }
+
+  Widget _buildBudgetCard(BuildContext context) {
+    final budget = _budgetAmount;
+    final spent = _totalExpenses;
+    final remaining = _budgetRemaining;
+    final progress = _budgetProgress;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const BudgetScreen()),
+        ).then((_) {
+          _loadExpenses();
+        });
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Monthly budget',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                ),
+                Text(
+                  budget > 0
+                      ? '${_formatAmount(spent)} / ${_formatAmount(budget)}'
+                      : 'Tap to set',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 10,
+                backgroundColor: const Color(0xFFE8EEEE),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              budget > 0
+                  ? '${_formatAmount(remaining.clamp(0, double.infinity))} remaining'
+                  : 'Set a monthly budget to track your spending.',
+              style: TextStyle(color: Colors.grey.shade600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryBudgetCard(BuildContext context) {
+    if (_categoryBudgets.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Category budgets',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                '${_categoryBudgets.length} categories',
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+
+          ..._categoryBudgets.map((budget) {
+            final category = budget['category'] as String? ?? 'Other';
+            final categoryBudget = _getCategoryBudget(category);
+            final spent = _getCategorySpent(category);
+            final remaining = categoryBudget - spent;
+
+            final progress = categoryBudget <= 0
+                ? 0.0
+                : (spent / categoryBudget).clamp(0.0, 1.0);
+
+            final isOverBudget = spent > categoryBudget;
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        category,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      Text(
+                        '${_formatAmount(spent)} / '
+                        '${_formatAmount(categoryBudget)}',
+                        style: TextStyle(
+                          color: isOverBudget
+                              ? Colors.red
+                              : Colors.grey.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 8,
+                      backgroundColor: const Color(0xFFE8EEEE),
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  Text(
+                    isOverBudget
+                        ? '⚠️ ${_formatAmount(spent - categoryBudget)} over budget'
+                        : '${_formatAmount(remaining)} remaining',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isOverBudget ? Colors.red : Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTransactionsCard(BuildContext context) {
+    if (_isLoading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            const Icon(Icons.cloud_off_outlined, size: 40),
+            const SizedBox(height: 12),
+            Text(_errorMessage!),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: _loadExpenses,
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_expenses.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Text(
+          'No transactions yet',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: _expenses.take(5).map((expense) {
+          final amount = (expense['amount'] as num?)?.toDouble() ?? 0;
+          final category = expense['category'] as String? ?? 'Other';
+          final note = expense['note'] as String?;
+
+          return ListTile(
+            leading: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE6F4F4),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.arrow_upward, color: Color(0xFF167D7F)),
+            ),
+            title: Text(
+              category,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: note == null || note.isEmpty ? null : Text(note),
+            trailing: Text(
+              '-${_formatAmount(amount)}',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+
+  const _SummaryCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 22, color: const Color(0xFF167D7F)),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+}
