@@ -142,6 +142,26 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       return;
                     }
 
+                    final normalizedName = name.toLowerCase().replaceAll(
+                      RegExp(r'\\s+'),
+                      ' ',
+                    );
+                    final duplicate = _groups.any((group) =>
+                        (group['name'] ?? '')
+                            .toString()
+                            .trim()
+                            .toLowerCase()
+                            .replaceAll(RegExp(r'\\s+'), ' ') ==
+                        normalizedName);
+                    if (duplicate) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        const SnackBar(
+                          content: Text('A group with this name already exists.'),
+                        ),
+                      );
+                      return;
+                    }
+
                     setDialogState(() => saving = true);
                     try {
                       await _service.createGroup(
