@@ -181,7 +181,9 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
+        bool saving = false;
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
           title: Text(isEditing ? 'Edit Person' : 'Add Person'),
           content: SingleChildScrollView(
             child: Column(
@@ -231,7 +233,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () async {
+              onPressed: saving ? null : () async {
                 final name = nameController.text.trim();
 
                 if (name.isEmpty) {
@@ -241,6 +243,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   return;
                 }
 
+                setDialogState(() => saving = true);
                 try {
                   if (isEditing) {
                     await _service.updatePerson(
@@ -276,15 +279,19 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   Navigator.pop(dialogContext, true);
                 } catch (e) {
                   if (!dialogContext.mounted) return;
+                  setDialogState(() => saving = false);
 
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     SnackBar(content: Text('Failed to save person: $e')),
                   );
                 }
               },
-              child: Text(isEditing ? 'Save' : 'Add'),
+              child: saving
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(isEditing ? 'Save' : 'Add'),
             ),
           ],
+          ),
         );
       },
     );
