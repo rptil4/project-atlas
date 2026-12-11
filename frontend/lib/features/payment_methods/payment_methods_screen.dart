@@ -72,6 +72,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            bool saving = false;
             return AlertDialog(
               title: Text(
                 method == null ? 'Add payment method' : 'Edit payment method',
@@ -112,11 +113,12 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
-                  onPressed: () async {
+                  onPressed: saving ? null : () async {
                     final name = nameController.text.trim();
 
                     if (name.isEmpty) return;
 
+                    setDialogState(() => saving = true);
                     try {
                       if (method == null) {
                         await _financialService.createPaymentMethod(
@@ -136,6 +138,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                       Navigator.pop(dialogContext, true);
                     } catch (e) {
                       if (!dialogContext.mounted) return;
+                      setDialogState(() => saving = false);
 
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
                         SnackBar(
@@ -144,7 +147,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                       );
                     }
                   },
-                  child: const Text('Save'),
+                  child: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save'),
                 ),
               ],
             );
