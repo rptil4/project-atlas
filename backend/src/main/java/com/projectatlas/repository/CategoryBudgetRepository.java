@@ -11,8 +11,5 @@ public interface CategoryBudgetRepository
 
     List<CategoryBudget> findByMonthAndOwnerEmail(String month, String ownerEmail);
 
-    Optional<CategoryBudget> findByCategoryAndMonth(
-            String category,
-            String month
-    );
+    Optional<CategoryBudget> findByCategoryAndMonthAndOwnerEmail(String category, String month, String ownerEmail);
 }
