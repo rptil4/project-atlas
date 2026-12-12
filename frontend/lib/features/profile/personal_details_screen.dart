@@ -50,7 +50,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sign out of Atlas?'),
+        title: const Text('Sign out of Shiru?'),
         content: const Text('Your account data will remain safely stored online.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
