@@ -75,7 +75,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   children: [
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
@@ -87,7 +87,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       child: Column(
                         children: [
-                          const ShiruWelcomeGallery(height: 184),
+                          const ShiruWelcomeGallery(height: 224),
                           const SizedBox(height: 14),
                           Text(
                             _register ? 'A little more joy. A lot more clarity.' : 'Your money has a new best friend.',

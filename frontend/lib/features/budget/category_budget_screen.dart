@@ -44,57 +44,71 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
 
   Future<void> _loadBudgets() async {
     if (mounted) setState(() => _isLoading = true);
+
+    // Load the two resources independently. A failure in the budgets endpoint
+    // must not hide the category form, and a categories endpoint hiccup should
+    // still leave the starter categories available to the user.
+    List<Map<String, dynamic>> serverCategories = [];
+    List<Map<String, dynamic>> savedBudgets = [];
+    String? loadMessage;
+
     try {
-      final results = await Future.wait([
-        _financialService.getCategories(),
-        _financialService.getCategoryBudgets(_month),
-      ]);
-      if (!mounted) return;
-
-      final serverCategories = results[0]
-          .map((item) => (item['name'] ?? '').toString().trim())
-          .where((name) => name.isNotEmpty)
-          .toSet();
-
-      // Defaults appear first, followed by the user's own categories.
-      final categories = <String>[
-        ..._defaultCategories,
-        ...serverCategories.where((name) =>
-            !_defaultCategories.any((value) =>
-                value.toLowerCase() == name.toLowerCase())),
-      ];
-
-      final active = categories.toSet();
-      for (final key in _controllers.keys.toList()) {
-        if (!active.contains(key)) {
-          _controllers.remove(key)?.dispose();
-        }
-      }
-      for (final category in categories) {
-        _controllers.putIfAbsent(category, TextEditingController.new);
-        _controllers[category]!.clear();
-      }
-
-      for (final budget in results[1]) {
-        final category = budget['category']?.toString();
-        final amount = (budget['amount'] as num?)?.toDouble();
-        if (category != null && amount != null &&
-            _controllers.containsKey(category)) {
-          _controllers[category]!.text = amount.toStringAsFixed(
-            amount == amount.roundToDouble() ? 0 : 2,
-          );
-        }
-      }
-
-      setState(() {
-        _categories = categories;
-        _isLoading = false;
-      });
+      serverCategories = await _financialService.getCategories();
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+      loadMessage = 'Could not refresh your categories. Showing starter categories.';
+      debugPrint('CATEGORY LIST LOAD ERROR: $e');
+    }
+
+    try {
+      savedBudgets = await _financialService.getCategoryBudgets(_month);
+    } catch (e) {
+      loadMessage ??= 'Could not load saved limits. You can still enter new amounts.';
+      debugPrint('CATEGORY BUDGET LOAD ERROR: $e');
+    }
+
+    if (!mounted) return;
+
+    final serverNames = serverCategories
+        .map((item) => (item['name'] ?? '').toString().trim())
+        .where((name) => name.isNotEmpty)
+        .toSet();
+
+    final categories = <String>[
+      ..._defaultCategories,
+      ...serverNames.where((name) => !_defaultCategories.any(
+            (value) => value.toLowerCase() == name.toLowerCase(),
+          )),
+    ];
+
+    final active = categories.toSet();
+    for (final key in _controllers.keys.toList()) {
+      if (!active.contains(key)) {
+        _controllers.remove(key)?.dispose();
+      }
+    }
+    for (final category in categories) {
+      _controllers.putIfAbsent(category, TextEditingController.new);
+      _controllers[category]!.clear();
+    }
+
+    for (final budget in savedBudgets) {
+      final category = budget['category']?.toString();
+      final amount = (budget['amount'] as num?)?.toDouble();
+      if (category != null && amount != null && _controllers.containsKey(category)) {
+        _controllers[category]!.text = amount.toStringAsFixed(
+          amount == amount.roundToDouble() ? 0 : 2,
+        );
+      }
+    }
+
+    setState(() {
+      _categories = categories;
+      _isLoading = false;
+    });
+
+    if (loadMessage != null && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load category budgets: $e')),
+        SnackBar(content: Text(loadMessage)),
       );
     }
   }
