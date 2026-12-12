@@ -150,11 +150,12 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   List<Map<String, dynamic>> _paymentMethods = [];
   int? _selectedPaymentMethodId;
   bool _loadingPaymentMethods = true;
+  bool _loadingCategories = true;
 
   bool _isSaving = false;
   String _selectedCategory = 'Food';
 
-  final List<String> _categories = [
+  static const List<String> _starterCategories = [
     'Food',
     'Transport',
     'Shopping',
@@ -162,11 +163,42 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     'Entertainment',
     'Other',
   ];
+  List<String> _categories = List<String>.from(_starterCategories);
 
   @override
   void initState() {
     super.initState();
     _loadPaymentMethods();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final data = await _financialService.getCategories();
+      final names = data
+          .map((item) => (item['name'] ?? '').toString().trim())
+          .where((name) => name.isNotEmpty);
+      final merged = <String>[
+        ..._starterCategories,
+        ...names.where((name) => !_starterCategories.any(
+              (starter) => starter.toLowerCase() == name.toLowerCase(),
+            )),
+      ];
+      if (!mounted) return;
+      setState(() {
+        _categories = merged;
+        if (!_categories.contains(_selectedCategory)) {
+          _selectedCategory = _categories.first;
+        }
+        _loadingCategories = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingCategories = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Using starter categories. Could not load custom categories: $e')),
+      );
+    }
   }
 
   Future<void> _loadPaymentMethods() async {
@@ -344,7 +376,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
             ),
             const SizedBox(height: 8),
 
-            Wrap(
+            if (_loadingCategories)
+              const LinearProgressIndicator()
+            else
+              Wrap(
               spacing: 8,
               runSpacing: 8,
               children: _categories.map((category) {
