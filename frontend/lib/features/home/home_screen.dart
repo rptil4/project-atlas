@@ -634,21 +634,21 @@ class _HomeScreenState extends State<HomeScreen> {
         : _budgetAmount <= 0
             ? "Let's set a budget"
             : isOverBudget
-                ? 'Oops! Let’s reset'
+                ? 'Uh-oh! Paws on the brakes'
                 : progress >= .8
-                    ? 'Easy does it'
+                    ? 'Easy does it, human'
                     : progress >= .5
-                        ? 'You’re on track'
-                        : 'Looking good!';
+                        ? 'Good human! On track'
+                        : 'Paw-some progress!';
     final mascot = _loading
-        ? '🐒'
+        ? '🐶'
         : _budgetAmount <= 0
             ? '🐵'
             : isOverBudget
                 ? '🙈'
                 : progress >= .8
                     ? '🙊'
-                    : '🐒';
+                    : '🐶';
 
     return Container(
       width: double.infinity,
@@ -1067,7 +1067,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return _emptyCard(
         icon: Icons.pie_chart_outline_rounded,
         title: 'No category budgets yet',
-        subtitle: 'Create category limits and Atlas will track them for you.',
+        subtitle: 'Set category limits and Shiru will keep an eye on them.',
         action: 'Set budgets',
         onTap: () {
           Navigator.push(
@@ -1398,7 +1398,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_budgetAmount <= 0) {
       title = 'Give your money a target';
-      message = 'Set a monthly budget and Atlas will start showing you how much room you have.';
+      message = 'Set a monthly budget and Shiru will help you keep spending in check.';
       icon = Icons.lightbulb_outline_rounded;
     } else if (_budgetProgress >= 1) {
       title = 'Your budget needs attention';
@@ -1443,7 +1443,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'ATLAS INSIGHT',
+                  'SHIRU SNIFFS OUT',
                   style: TextStyle(
                     color: tealDark,
                     fontSize: 9,
