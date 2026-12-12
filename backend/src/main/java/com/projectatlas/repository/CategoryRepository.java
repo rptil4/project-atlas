@@ -1,13 +1,13 @@
 package com.projectatlas.repository;
 
 import com.projectatlas.entity.Category;
-import org.springframework.data.jpa.repository.JpaRepository;
+
 
 import java.util.List;
 
-public interface CategoryRepository extends JpaRepository<Category, Long> {
+public interface CategoryRepository extends OwnedRepository<Category> {
 
-    List<Category> findAllByOrderByNameAsc();
-
-    boolean existsByNameIgnoreCase(String name);
+    List<Category> findAllByOwnerEmailOrSystemTrueOrderByNameAsc(String ownerEmail);
+    boolean existsByNameIgnoreCaseAndOwnerEmail(String name, String ownerEmail);
+    boolean existsByNameIgnoreCaseAndSystemTrue(String name);
 }
