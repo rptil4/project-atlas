@@ -22,7 +22,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final FinancialService _service = FinancialService();
 
@@ -391,78 +390,6 @@ class _HomeScreenState extends State<HomeScreen> {
       key: _scaffoldKey,
       backgroundColor: background,
 
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              const DrawerHeader(
-                child: Text(
-                  'Atlas',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_wallet_rounded),
-                title: const Text('Income'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const IncomeScreen()),
-                  ).then((_) => _load());
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: const Text('Payment methods'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PaymentMethodsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.category_outlined),
-                title: const Text('Manage categories'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CategoryBudgetScreen(),
-                    ),
-                  ).then((_) => _load());
-                },
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.repeat_rounded),
-                title: const Text('Recurring bills'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const RecurringBillsScreen(),
-                    ),
-                  ).then((_) => _load());
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-
       body: SafeArea(
         child: RefreshIndicator(
           color: teal,
@@ -643,32 +570,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        _iconButton(Icons.menu_rounded, () {
-          _scaffoldKey.currentState?.openDrawer();
-        }),
       ],
     );
   }
 
-  Widget _iconButton(IconData icon, VoidCallback onTap) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.black.withOpacity(.035)),
-          ),
-          child: Icon(icon, color: textDark, size: 20),
-        ),
-      ),
-    );
-  }
 
   // ---------------------------------------------------------------------------
   // MONTH SELECTOR
