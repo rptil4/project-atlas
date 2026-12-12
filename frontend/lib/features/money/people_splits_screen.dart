@@ -267,7 +267,23 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
 
                 final emailInput = emailController.text.trim();
                 if (emailInput.isNotEmpty &&
-                    !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+
+                    !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(emailInput)) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(content: Text('Enter a valid email address.')),
+                  );
+                  return;
+                }
+
+                String normalizePhone(String value) {
+                  final digits = value.replaceAll(RegExp(r'\D'), '');
+                  return digits.length == 12 && digits.startsWith('91')
+                      ? digits.substring(2)
+                      : digits;
+                }
+
+                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+                final normalizedPhone = normalizePhone(phoneInput);
+                final normalizedEmail = emailInput.toLowerCase();
                 final duplicate = _people.cast<Map>().any((existing) {
                   final sameRecord = isEditing &&
                       (existing['id'] as num?)?.toInt() ==
