@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/auth_state.dart';
@@ -20,7 +21,9 @@ import 'features/payment_methods/payment_methods_screen.dart';
 final ValueNotifier<ThemeMode> atlasThemeModeNotifier = ValueNotifier(
   ThemeMode.light,
 );
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PushNotificationService.initialize();
   runApp(const ProjectAtlasApp());
 }
 
@@ -86,6 +89,7 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
       builder: (context, themeMode, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: shiruScaffoldMessengerKey,
           title: 'Shiru',
 
           theme: ThemeData(
@@ -974,25 +978,47 @@ class _ProfileScreenState extends State<_ProfileScreen> {
     if (!mounted) return;
 
     setState(() {
-      _notificationsEnabled = _prefs.getBool('notifications_enabled') ?? true;
+      _notificationsEnabled = _prefs.getBool('notifications_enabled') ?? false;
       _pinEnabled = _prefs.getBool('pin_enabled') ?? false;
       _currency = _prefs.getString('currency') ?? 'INR';
       _theme = _prefs.getString('theme') ?? 'Light';
       _profileName = _prefs.getString('profile_name') ?? 'My Profile';
 
       _profileEmail =
-          _prefs.getString('profile_email') ?? 'Manage your Atlas experience';
+          _prefs.getString('profile_email') ?? 'Manage your Shiru experience';
     });
   }
 
   Future<void> _setNotifications(bool value) async {
-    await _prefs.setBool('notifications_enabled', value);
+    try {
+      if (value) {
+        final enabled = await PushNotificationService.enable();
+        if (!enabled) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Shiru could not enable push notifications. Check your notification permission and try again.',
+              ),
+            ),
+          );
+          return;
+        }
+      } else {
+        await PushNotificationService.disable();
+      }
 
-    if (!mounted) return;
-
-    setState(() {
-      _notificationsEnabled = value;
-    });
+      await _prefs.setBool('notifications_enabled', value);
+      if (!mounted) return;
+      setState(() {
+        _notificationsEnabled = value;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not update notifications: $error')),
+      );
+    }
   }
 
   Future<void> _setPin(bool value) async {
