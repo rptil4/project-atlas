@@ -451,7 +451,7 @@ public GroupExpense createExpense(
         getGroup(groupId);
 
         return expenseRepository
-                .findByGroupIdOrderByCreatedAtDesc(groupId);
+                .findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(groupId, CurrentAccount.email());
     }
 
     // =========================================================
@@ -464,7 +464,7 @@ public BalanceResponse calculateBalances(Long groupId) {
     Group group = getGroup(groupId);
 
     List<GroupExpense> expenses =
-            expenseRepository.findByGroupIdOrderByCreatedAtDesc(groupId);
+            expenseRepository.findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(groupId, CurrentAccount.email());
 
     Map<Long, Long> balances =
             new LinkedHashMap<>();
