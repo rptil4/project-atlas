@@ -626,14 +626,33 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------------------------------------------------------
 
   Widget _hero() {
-    final progress = _budgetAmount <= 0
-        ? 0.0
-        : (_spent / _budgetAmount).clamp(0.0, 1.0);
+    final progress = _budgetAmount <= 0 ? 0.0 : _spent / _budgetAmount;
+    final isOverBudget = _budgetAmount > 0 && progress > 1;
+    final mood = _loading
+        ? 'Getting things ready...'
+        : _budgetAmount <= 0
+            ? "Let's set a budget"
+            : isOverBudget
+                ? 'Oops! Let’s reset'
+                : progress >= .8
+                    ? 'Easy does it'
+                    : progress >= .5
+                        ? 'You’re on track'
+                        : 'Looking good!';
+    final mascot = _loading
+        ? '🐒'
+        : _budgetAmount <= 0
+            ? '🐵'
+            : isOverBudget
+                ? '🙈'
+                : progress >= .8
+                    ? '🙊'
+                    : '🐒';
 
     return Container(
       width: double.infinity,
-      height: 175,
-      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+      height: 178,
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
@@ -651,17 +670,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          // LEFT SIDE
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(.12),
                     borderRadius: BorderRadius.circular(30),
@@ -677,7 +692,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -691,20 +705,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-
                 Row(
                   children: [
-                    const Icon(
-                      Icons.trending_up_rounded,
-                      color: Colors.white70,
-                      size: 16,
-                    ),
+                    const Icon(Icons.trending_up_rounded, color: Colors.white70, size: 16),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        _loading
-                            ? 'Loading...'
-                            : '${_money(_spent)} spent this month',
+                        _loading ? 'Loading your money...' : '${_money(_spent)} spent this month',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white70,
@@ -718,38 +725,55 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-
-          const SizedBox(width: 14),
-
-          // RIGHT SIDE — MONKEY + MINI PROGRESS
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 78,
-                height: 78,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.12),
-                  shape: BoxShape.circle,
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 104,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.14),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(.18)),
+                  ),
+                  child: Center(child: Text(mascot, style: const TextStyle(fontSize: 39))),
                 ),
-                child: const Center(
-                  child: Text('🐒', style: TextStyle(fontSize: 43)),
+                const SizedBox(height: 7),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    mood,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                _budgetAmount > 0
-                    ? '${(progress * 100).toStringAsFixed(0)}% used'
-                    : 'Set budget',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 4),
+                Text(
+                  _budgetAmount > 0
+                      ? '${(progress * 100).clamp(0, 999).toStringAsFixed(0)}% of budget'
+                      : 'Your money buddy',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
