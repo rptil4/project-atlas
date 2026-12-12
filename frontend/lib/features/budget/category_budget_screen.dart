@@ -68,6 +68,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
   }
 
   Future<void> _saveBudgets() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _isSaving = true;
     });
@@ -116,6 +117,9 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
 
   @override
   void dispose() {
+    // Detach the active text field before disposing its controller. This avoids
+    // a late IME/focus notification reaching a disposed controller on back.
+    FocusManager.instance.primaryFocus?.unfocus();
     for (final controller in _controllers.values) {
       controller.dispose();
     }
