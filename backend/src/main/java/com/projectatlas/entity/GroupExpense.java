@@ -7,7 +7,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "group_expenses")
-public class GroupExpense {
+public class GroupExpense extends OwnedEntity {
 
     public enum SplitType {
         EQUAL,
