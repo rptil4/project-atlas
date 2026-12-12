@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'core/services/auth_service.dart';
+import 'features/auth/auth_screen.dart';
 
 import 'features/money/people_splits_screen.dart';
 import 'features/profile/personal_details_screen.dart';
@@ -29,6 +31,7 @@ class ProjectAtlasApp extends StatefulWidget {
 
 class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
   bool _loading = true;
+  bool _authenticated = false;
   bool _locked = false;
 
   @override
@@ -39,6 +42,7 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
 
   Future<void> _loadSecuritySettings() async {
     final prefs = await SharedPreferences.getInstance();
+    final hasSession = await AuthService().hasSession();
 
     final pinEnabled = prefs.getBool('pin_enabled') ?? false;
     final savedPin = prefs.getString('app_pin');
@@ -58,9 +62,14 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
         atlasThemeModeNotifier.value = ThemeMode.light;
     }
     setState(() {
+      _authenticated = hasSession;
       _locked = pinEnabled && savedPin != null && savedPin.isNotEmpty;
       _loading = false;
     });
+  }
+
+  void _onAuthenticated() {
+    setState(() { _authenticated = true; });
   }
 
   void _unlockApp() {
@@ -156,9 +165,11 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
 
           home: _loading
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+              : !_authenticated
+              ? AuthScreen(onAuthenticated: _onAuthenticated)
               : _locked
-              ? _PinLockScreen(onUnlocked: _unlockApp)
-              : const AtlasShell(),
+                  ? _PinLockScreen(onUnlocked: _unlockApp)
+                  : const AtlasShell(),
         );
       },
     );
