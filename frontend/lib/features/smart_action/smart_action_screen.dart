@@ -54,9 +54,9 @@ class SmartActionScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('What’s the move today?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                    Text('What’s the money move today?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
                     const SizedBox(height: 5),
-                    Text('Pick an action. I’ll keep your money organised.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    Text('Pick a task. Shiru’s got your back.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   ],
                 ),
               ),
@@ -68,7 +68,7 @@ class SmartActionScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Text('🐒', style: TextStyle(fontSize: 34)),
+                child: const Text('🐶', style: TextStyle(fontSize: 35)),
               ),
             ],
           ),
