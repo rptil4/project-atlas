@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/services/auth_service.dart';
-import 'shiru_mascot.dart';
+import 'shiru_welcome_gallery.dart';
 
 class AuthScreen extends StatefulWidget {
   final VoidCallback onAuthenticated;
@@ -87,7 +87,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       child: Column(
                         children: [
-                          const ShiruMascot(size: 126),
+                          const ShiruWelcomeGallery(height: 184),
                           const SizedBox(height: 14),
                           Text(
                             _register ? 'A little more joy. A lot more clarity.' : 'Your money has a new best friend.',
