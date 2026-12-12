@@ -205,15 +205,15 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text('Choose your avatar', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const Text('Profile icon', style: TextStyle(fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 10,
                       runSpacing: 10,
                       children: [
-                        '🙂', '😊', '😎', '🦊', '🐼', '🐨',
-                        '🦋', '🌻', '🌈', '⭐', '🚀', '💎',
+                        '🌿', '☕', '🌙', '✨', '🪴', '🧭',
+                        '🪷', '🐚', '🎧', '📚', '🏔️', '🌊',
                       ].map((emoji) => ChoiceChip(
                             label: Text(emoji, style: const TextStyle(fontSize: 21)),
                             selected: _profileEmoji == emoji,
