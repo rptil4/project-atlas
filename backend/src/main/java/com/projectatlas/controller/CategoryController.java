@@ -85,7 +85,7 @@ public class CategoryController {
     public ResponseEntity<?> deleteCategory(
             @PathVariable Long id) {
 
-        return categoryRepository.findById(id)
+        return categoryRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .map(category -> {
 
                     if (category.isSystem()) {
