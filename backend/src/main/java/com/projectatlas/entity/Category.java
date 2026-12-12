@@ -9,7 +9,7 @@ import jakarta.persistence.*;
         @UniqueConstraint(columnNames = {"name"})
     }
 )
-public class Category {
+public class Category extends OwnedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,6 +28,9 @@ public class Category {
         this.name = name;
         this.system = system;
     }
+
+    @Override
+    protected boolean isGlobalRecord() { return system; }
 
     public Long getId() {
         return id;
