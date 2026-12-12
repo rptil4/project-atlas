@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/financial_service.dart';
 import '../../core/services/expense_service.dart';
 import '../budget/recurring_bills_screen.dart';
+import '../payment_methods/payment_methods_screen.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -98,6 +99,10 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
   final ExpenseService _expenseService = ExpenseService();
+  final FinancialService _financialService = FinancialService();
+  List<Map<String, dynamic>> _paymentMethods = [];
+  int? _selectedPaymentMethodId;
+  bool _loadingPaymentMethods = true;
 
   bool _isSaving = false;
   String _selectedCategory = 'Food';
@@ -110,6 +115,99 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
     'Entertainment',
     'Other',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPaymentMethods();
+  }
+
+  Future<void> _loadPaymentMethods() async {
+    try {
+      final methods = await _financialService.getPaymentMethods();
+      if (!mounted) return;
+      setState(() {
+        _paymentMethods = methods;
+        _selectedPaymentMethodId = methods.isEmpty ? null : (methods.first['id'] as num?)?.toInt();
+        _loadingPaymentMethods = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _loadingPaymentMethods = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load payment methods: $e')),
+      );
+    }
+  }
+
+  Future<void> _addPaymentMethod() async {
+    final nameController = TextEditingController();
+    String type = 'UPI';
+    final created = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Add payment method'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                autofocus: true,
+                decoration: const InputDecoration(labelText: 'Name', hintText: 'e.g. HDFC Credit Card'),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: type,
+                decoration: const InputDecoration(labelText: 'Type'),
+                items: const [
+                  DropdownMenuItem(value: 'UPI', child: Text('UPI')),
+                  DropdownMenuItem(value: 'CASH', child: Text('Cash')),
+                  DropdownMenuItem(value: 'CREDIT_CARD', child: Text('Credit card')),
+                  DropdownMenuItem(value: 'DEBIT_CARD', child: Text('Debit card')),
+                  DropdownMenuItem(value: 'BANK', child: Text('Bank account')),
+                  DropdownMenuItem(value: 'OTHER', child: Text('Other')),
+                ],
+                onChanged: (value) { if (value != null) setDialogState(() => type = value); },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () async {
+                final name = nameController.text.trim();
+                if (name.isEmpty) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(content: Text('Enter a payment method name')),
+                  );
+                  return;
+                }
+                try {
+                  final result = await _financialService.createPaymentMethod(name: name, type: type);
+                  if (dialogContext.mounted) Navigator.pop(dialogContext, result);
+                } catch (e) {
+                  if (dialogContext.mounted) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      SnackBar(content: Text('Could not add payment method: $e')),
+                    );
+                  }
+                }
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    nameController.dispose();
+    if (created != null && mounted) {
+      await _loadPaymentMethods();
+      final id = (created['id'] as num?)?.toInt();
+      if (id != null && mounted) setState(() => _selectedPaymentMethodId = id);
+    }
+  }
 
   @override
   void dispose() {
@@ -136,6 +234,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
       await _expenseService.createExpense(
         amount: amount,
         category: _selectedCategory,
+        paymentMethodId: _selectedPaymentMethodId,
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
@@ -213,6 +312,59 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
                 );
               }).toList(),
             ),
+
+            const SizedBox(height: 24),
+
+            Row(
+              children: [
+                const Expanded(
+                  child: Text('Paid with', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+                TextButton.icon(
+                  onPressed: _addPaymentMethod,
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text('Add new'),
+                ),
+              ],
+            ),
+            if (_loadingPaymentMethods)
+              const LinearProgressIndicator()
+            else if (_paymentMethods.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text('No payment method yet. Add one now, or save this expense without one.'),
+                    ),
+                    IconButton(
+                      onPressed: _addPaymentMethod,
+                      icon: const Icon(Icons.add_circle_outline),
+                      tooltip: 'Add payment method',
+                    ),
+                  ],
+                ),
+              )
+            else
+              DropdownButtonFormField<int>(
+                value: _selectedPaymentMethodId,
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                  hintText: 'Select payment method',
+                ),
+                items: _paymentMethods.map((method) {
+                  final id = (method['id'] as num).toInt();
+                  return DropdownMenuItem<int>(
+                    value: id,
+                    child: Text((method['name'] ?? 'Payment method').toString()),
+                  );
+                }).toList(),
+                onChanged: (value) => setState(() => _selectedPaymentMethodId = value),
+              ),
 
             const SizedBox(height: 24),
 

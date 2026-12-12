@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/services/auth_service.dart';
+import 'shiru_mascot.dart';
 
 class AuthScreen extends StatefulWidget {
   final VoidCallback onAuthenticated;
@@ -73,18 +74,51 @@ class _AuthScreenState extends State<AuthScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      width: 72, height: 72,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(22)),
-                      child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 36),
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFE4F5F2), Color(0xFFF4FAF8)],
+                        ),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(color: const Color(0xFFD7ECE8)),
+                      ),
+                      child: Column(
+                        children: [
+                          const ShiruMascot(size: 126),
+                          const SizedBox(height: 14),
+                          Text(
+                            _register ? 'A little more joy. A lot more clarity.' : 'Your money has a new best friend.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: const Color(0xFF145F60),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            'Small steps. Smarter money. Less stress.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: const Color(0xFF557674),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    Text(
+                      _register ? 'Create your Shiru account' : 'Welcome to Shiru',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _register ? 'Your finances stay private to your account.' : 'Sign in to see the full picture and feel in control.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     const SizedBox(height: 24),
-                    Text(_register ? 'Create your Shiru account' : 'Welcome to Shiru',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    Text(_register ? 'Your finances stay private to your account.' : 'Sign in to access your personal finances.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                    const SizedBox(height: 28),
                     if (_register) ...[
                       TextFormField(
                         controller: _name,

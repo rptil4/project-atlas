@@ -243,8 +243,19 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   return;
                 }
 
-                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\\s+'), ' ');
-                final normalizedPhone = phoneController.text.replaceAll(RegExp(r'\\D'), '');
+                final phoneInput = phoneController.text.trim();
+                final phoneDigits = phoneInput.replaceAll(RegExp(r'\D'), '');
+                if (phoneInput.isNotEmpty &&
+                    !(phoneDigits.length == 10 ||
+                      (phoneDigits.length == 12 && phoneDigits.startsWith('91')))) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(content: Text('Enter a valid 10-digit mobile number (or +91 followed by 10 digits).')),
+                  );
+                  return;
+                }
+
+                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+                final normalizedPhone = phoneController.text.replaceAll(RegExp(r'\D'), '');
                 final normalizedEmail = emailController.text.trim().toLowerCase();
                 final duplicate = _people.cast<Map>().any((existing) {
                   final sameRecord = isEditing &&
@@ -254,9 +265,9 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
 
                   final existingName = (existing['name'] ?? '')
                       .toString().trim().toLowerCase()
-                      .replaceAll(RegExp(r'\\s+'), ' ');
+                      .replaceAll(RegExp(r'\s+'), ' ');
                   final existingPhone = (existing['phone'] ?? '')
-                      .toString().replaceAll(RegExp(r'\\D'), '');
+                      .toString().replaceAll(RegExp(r'\D'), '');
                   final existingEmail = (existing['email'] ?? '')
                       .toString().trim().toLowerCase();
 
@@ -333,6 +344,10 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
       },
     );
 
+    // Let the dialog's reverse transition finish before disposing the
+    // controllers. Disposing them as soon as showDialog completes can race
+    // the outgoing TextField/FocusNode animation and trigger a red screen.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     nameController.dispose();
     phoneController.dispose();
     emailController.dispose();

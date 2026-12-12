@@ -8,12 +8,13 @@ class ExpenseService {
   Future<Map<String, dynamic>> createExpense({
     required double amount,
     required String category,
+    int? paymentMethodId,
     String? note,
   }) async {
     final response = await ApiClient.post(
       Uri.parse('$_baseUrl/expenses'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'amount': amount, 'category': category, 'note': note}),
+      body: jsonEncode({'amount': amount, 'category': category, 'paymentMethodId': paymentMethodId, 'note': note}),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {

@@ -5,6 +5,7 @@ import com.projectatlas.repository.PersonRepository;
 import com.projectatlas.security.CurrentAccount;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -27,27 +28,46 @@ public class PersonController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Person createPerson(@RequestBody Person person) {
+        CurrentAccount.email();
+        validate(person);
         return personRepository.save(person);
     }
 
     @PutMapping("/{id}")
-    public Person updatePerson(
-            @PathVariable Long id,
-            @RequestBody Person request) {
+    public Person updatePerson(@PathVariable Long id, @RequestBody Person request) {
+        CurrentAccount.email();
+        validate(request);
 
         Person person = personRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
-                .orElseThrow(() -> new RuntimeException("Person not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Person not found"));
 
-        person.setName(request.getName());
-        person.setPhone(request.getPhone());
+        person.setName(request.getName().trim());
+        person.setPhone(normalizePhone(request.getPhone()));
         person.setEmail(request.getEmail());
         person.setNotes(request.getNotes());
-
         return personRepository.save(person);
     }
 
     @DeleteMapping("/{id}")
     public void deletePerson(@PathVariable Long id) {
         personRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(personRepository::delete);
+    }
+
+    private void validate(Person person) {
+        if (person.getName() == null || person.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Person name is required");
+        }
+        String phone = normalizePhone(person.getPhone());
+        if (phone != null && !phone.matches("(?:\\+?91)?[6-9]\\d{9}")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Enter a valid Indian mobile number with 10 digits");
+        }
+    }
+
+    private String normalizePhone(String phone) {
+        if (phone == null || phone.isBlank()) return null;
+        String trimmed = phone.trim();
+        String digits = trimmed.replaceAll("\\D", "");
+        return trimmed.startsWith("+") ? "+" + digits : digits;
     }
 }
