@@ -641,12 +641,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? 'You are finding your rhythm'
                         : 'Looking good so far';
     final compact = MediaQuery.sizeOf(context).width < 520;
-    final mascotWidth = compact ? 104.0 : 142.0;
+    final mascotWidth = compact ? 82.0 : 112.0;
 
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 174),
-      padding: EdgeInsets.fromLTRB(compact ? 18 : 24, 18, compact ? 12 : 22, 18),
+      constraints: const BoxConstraints(minHeight: 150),
+      padding: EdgeInsets.fromLTRB(compact ? 16 : 22, 16, compact ? 12 : 18, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
@@ -694,7 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _loading ? '...' : _money(_available),
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: compact ? 32 : 40,
+                      fontSize: compact ? 30 : 36,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1.2,
                     ),
@@ -744,7 +744,7 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  height: compact ? 104 : 126,
+                  height: compact ? 82 : 102,
                   width: mascotWidth,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(.10),
@@ -770,7 +770,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white70,
-                    fontSize: 9,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -870,7 +870,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 label,
                 style: const TextStyle(
                   color: textMuted,
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
