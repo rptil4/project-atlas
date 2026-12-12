@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.Income;
 import com.projectatlas.repository.IncomeRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,10 +25,10 @@ public class IncomeController {
 
     @GetMapping
     public List<Income> getIncomes() {
-        return incomeRepository.findAll();
+        return incomeRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
     @DeleteMapping("/{id}")
 public void deleteIncome(@PathVariable Long id) {
-    incomeRepository.deleteById(id);
+    incomeRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(incomeRepository::delete);
 }
 }
