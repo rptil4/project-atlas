@@ -71,7 +71,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 36),
                     ),
                     const SizedBox(height: 24),
-                    Text(_register ? 'Create your Atlas account' : 'Welcome to Atlas',
+                    Text(_register ? 'Create your Shiru account' : 'Welcome to Shiru',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     Text(_register ? 'Your finances stay private to your account.' : 'Sign in to access your personal finances.',
@@ -126,7 +126,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     const SizedBox(height: 12),
                     TextButton(
                       onPressed: _busy ? null : () => setState(() { _register = !_register; _error = null; }),
-                      child: Text(_register ? 'Already have an account? Sign in' : 'New to Atlas? Create an account'),
+                      child: Text(_register ? 'Already have an account? Sign in' : 'New to Shiru? Create an account'),
                     ),
                     const SizedBox(height: 8),
                     Text('Your access token is stored in secure device storage.',
