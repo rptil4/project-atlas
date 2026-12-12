@@ -15,6 +15,7 @@ import 'features/expenses/expense_history_screen.dart';
 import 'features/budget/category_budget_screen.dart';
 import 'features/budget/budget_screen.dart' as budget;
 import 'features/budget/recurring_bills_screen.dart';
+import 'features/payment_methods/payment_methods_screen.dart';
 
 final ValueNotifier<ThemeMode> atlasThemeModeNotifier = ValueNotifier(
   ThemeMode.light,
@@ -89,11 +90,49 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
 
           theme: ThemeData(
             useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF167D7F),
-              brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF167D7F), brightness: Brightness.light).copyWith(
+              primary: const Color(0xFF167D7F), onPrimary: Colors.white,
+              secondary: const Color(0xFF426B69), surface: Colors.white,
+              surfaceContainerHighest: const Color(0xFFF1F5F4),
+              outline: const Color(0xFFDCE5E3),
             ),
-            scaffoldBackgroundColor: const Color(0xFFF7F9F9),
+            scaffoldBackgroundColor: const Color(0xFFF6F8F7),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Color(0xFFF6F8F7), foregroundColor: Color(0xFF172322),
+              elevation: 0, centerTitle: false, surfaceTintColor: Colors.transparent,
+              titleTextStyle: TextStyle(color: Color(0xFF172322), fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+            ),
+            cardTheme: CardThemeData(
+              color: Colors.white, elevation: 0, surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFE5ECEA))),
+            ),
+            inputDecorationTheme: InputDecorationTheme(
+              filled: true, fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              labelStyle: const TextStyle(color: Color(0xFF657572)),
+              hintStyle: const TextStyle(color: Color(0xFF9AA7A4)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5E3))),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDCE5E3))),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFF167D7F), width: 1.5)),
+              errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB54745))),
+              focusedErrorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFB54745), width: 1.5)),
+            ),
+            filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+            )),
+            navigationBarTheme: NavigationBarThemeData(
+              height: 70, backgroundColor: Colors.white, indicatorColor: const Color(0xFFE3F0EE),
+              surfaceTintColor: Colors.transparent, elevation: 8,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+                fontSize: 11, fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+                color: states.contains(WidgetState.selected) ? const Color(0xFF126D6D) : const Color(0xFF71807D),
+              )),
+              iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+                size: 22, color: states.contains(WidgetState.selected) ? const Color(0xFF126D6D) : const Color(0xFF71807D),
+              )),
+            ),
           ),
 
           darkTheme: ThemeData(
@@ -368,56 +407,23 @@ class AtlasShell extends StatefulWidget {
 
 class _AtlasShellState extends State<AtlasShell> {
   int _currentIndex = 0;
-
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    _MoneyScreen(),
-    SmartActionScreen(),
-    _AiScreen(),
-    PeopleSplitsScreen(),
-  ];
+  final List<Widget> _screens = const [HomeScreen(), _MoneyScreen(), SmartActionScreen(), _AiScreen(), PeopleSplitsScreen()];
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
-            label: 'Money',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Add',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome),
-            label: 'Ask',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_alt_outlined),
-            selectedIcon: Icon(Icons.people_alt),
-            label: 'Shared',
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Scaffold(
+    body: IndexedStack(index: _currentIndex, children: _screens),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _currentIndex,
+      onDestinationSelected: (index) => setState(() => _currentIndex = index),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
+        NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet_rounded), label: 'Money'),
+        NavigationDestination(icon: Icon(Icons.add_rounded), selectedIcon: Icon(Icons.add_rounded), label: 'Add'),
+        NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights_rounded), label: 'Insights'),
+        NavigationDestination(icon: Icon(Icons.people_outline_rounded), selectedIcon: Icon(Icons.people_rounded), label: 'Shared'),
+      ],
+    ),
+  );
 }
 
 // -----------------------------------------------------------------------------
@@ -560,517 +566,51 @@ class _SummaryCard extends StatelessWidget {
 
 class _MoneyScreen extends StatelessWidget {
   const _MoneyScreen();
+  void _open(BuildContext context, Widget screen) => Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
 
-  void _open(BuildContext context, Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-  }
+  Widget _sectionHeading(BuildContext context, String title, String helper) => Padding(
+    padding: const EdgeInsets.only(top: 25, bottom: 10),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 3),
+      Text(helper, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ]),
+  );
 
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
-        children: [
-          // ---------------------------------------------------------------
-          // HEADER
-          // ---------------------------------------------------------------
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Money',
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.5,
-                          ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Your financial command center',
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE7F5F4),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.more_horiz_rounded,
-                  color: Color(0xFF167D7F),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 22),
-
-          // ---------------------------------------------------------------
-          // FINANCIAL SNAPSHOT
-          // ---------------------------------------------------------------
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF167D7F), Color(0xFF249A98)],
-              ),
-              borderRadius: BorderRadius.circular(26),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Available to spend',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-
-                    Container(
-                      padding: const EdgeInsets.all(9),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(13),
-                      ),
-                      child: const Icon(
-                        Icons.account_balance_wallet_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 8),
-
-                const Text(
-                  '₹0',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-
-                const SizedBox(height: 3),
-
-                const Text(
-                  'This month',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
-                ),
-
-                const SizedBox(height: 18),
-
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: LinearProgressIndicator(
-                    value: 0,
-                    minHeight: 7,
-                    backgroundColor: Colors.white.withOpacity(0.18),
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      Colors.white,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                const Text(
-                  'Set your income and budget to track your spending',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 26),
-
-          // ---------------------------------------------------------------
-          // QUICK ACTIONS
-          // ---------------------------------------------------------------
-          Text(
-            'Quick actions',
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-
-          const SizedBox(height: 12),
-
-          Row(
-            children: [
-              Expanded(
-                child: _MoneyActionCard(
-                  icon: Icons.arrow_upward_rounded,
-                  title: 'Expense',
-                  subtitle: 'Add expense',
-                  onTap: () {
-                    _open(context, const AddExpenseScreen());
-                  },
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                child: _MoneyActionCard(
-                  icon: Icons.arrow_downward_rounded,
-                  title: 'Income',
-                  subtitle: 'Add income',
-                  onTap: () {
-                    _open(context, const income.IncomeScreen());
-                  },
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 28),
-
-          // ---------------------------------------------------------------
-          // MONEY MANAGEMENT
-          // ---------------------------------------------------------------
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Money management',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-              ),
-
-              Text(
-                '4 tools',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade500,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 12),
-
-          // PEOPLE & SPLITS
-          _MoneyMenuTile(
-            icon: Icons.people_alt_rounded,
-            title: 'People & Splits',
-            subtitle: 'Track debts, groups and shared expenses',
-            onTap: () {
-              _open(context, const PeopleSplitsScreen());
-            },
-          ),
-
-          // BUDGETS
-          _MoneyMenuTile(
-            icon: Icons.account_balance_wallet_rounded,
-            title: 'Budgets',
-            subtitle: 'Plan and manage your monthly spending',
-            onTap: () {
-              _open(
-                context,
-                budget.BudgetScreen(
-                  month:
-                      '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}',
-                ),
-              );
-            },
-          ),
-
-          // CATEGORIES
-          _MoneyMenuTile(
-            icon: Icons.category_rounded,
-            title: 'Categories',
-            subtitle: 'See where your money goes',
-            onTap: () {
-              _open(context, const CategoryBudgetScreen());
-            },
-          ),
-
-          // RECURRING BILLS
-          _MoneyMenuTile(
-            icon: Icons.event_repeat_rounded,
-            title: 'Recurring Bills',
-            subtitle: 'Track upcoming and repeating payments',
-            onTap: () {
-              _open(context, const RecurringBillsScreen());
-            },
-          ),
-
-          const SizedBox(height: 10),
-
-          // ---------------------------------------------------------------
-          // BOTTOM INFO CARD
-          // ---------------------------------------------------------------
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEAF7F6),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFFD8EEEC)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF167D7F),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.insights_rounded,
-                    color: Colors.white,
-                    size: 21,
-                  ),
-                ),
-
-                const SizedBox(width: 14),
-
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Stay on top of your money',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Track spending, budgets and shared expenses from one place.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.35,
-                          color: Color(0xFF5F6F6F),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MoneyActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _MoneyActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+  Widget _menuItem(BuildContext context, {required IconData icon, required String title, required String subtitle, required VoidCallback onTap}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+        leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: scheme.primary, size: 21)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+        subtitle: Text(subtitle, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+        trailing: Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Container(
-          height: 122,
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFE8F8F6), Color(0xFFF5FBFA)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFD8EEEC)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(icon, color: const Color(0xFF167D7F), size: 20),
-                  ),
-
-                  const Spacer(),
-
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 17,
-                    color: Color(0xFF557070),
-                  ),
-                ],
-              ),
-
-              const Spacer(),
-
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-
-              const SizedBox(height: 2),
-
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
-}
-
-class _MoneyMenuTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _MoneyMenuTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE1ECEA)),
-            ),
-            child: Row(
-              children: [
-                // ICON
-
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE7F5F4),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Icon(icon, color: const Color(0xFF167D7F), size: 22),
-                ),
-
-                const SizedBox(width: 14),
-
-                // TEXT
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-
-                      const SizedBox(height: 4),
-
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          height: 1.3,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const SizedBox(width: 8),
-
-                // ARROW
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F6F5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 16,
-                    color: Color(0xFF405050),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-} // -----------------------------------------------------------------------------
-// SMART ACTION
-// -----------------------------------------------------------------------------
+  Widget build(BuildContext context) => SafeArea(
+    child: ListView(padding: const EdgeInsets.fromLTRB(20, 22, 20, 30), children: [
+      Text('Money', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6)),
+      const SizedBox(height: 5),
+      Text('Everything you need to manage your finances.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      _sectionHeading(context, 'Activity', 'Review and record money coming in and going out'),
+      _menuItem(context, icon: Icons.receipt_long_outlined, title: 'Transactions', subtitle: 'View expense history and records', onTap: () => _open(context, const ExpenseHistoryScreen())),
+      _menuItem(context, icon: Icons.payments_outlined, title: 'Income', subtitle: 'Manage salary and other income sources', onTap: () => _open(context, const income.IncomeScreen())),
+      _menuItem(context, icon: Icons.credit_card_outlined, title: 'Payment methods', subtitle: 'Cash, UPI, bank accounts and cards', onTap: () => _open(context, const PaymentMethodsScreen())),
+      _sectionHeading(context, 'Planning', 'Set limits and stay ahead of upcoming payments'),
+      _menuItem(context, icon: Icons.account_balance_wallet_outlined, title: 'Budgets', subtitle: 'Set monthly limits and track progress', onTap: () => _open(context, budget.BudgetScreen(month: '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}'))),
+      _menuItem(context, icon: Icons.category_outlined, title: 'Categories', subtitle: 'Organise spending and category limits', onTap: () => _open(context, const CategoryBudgetScreen())),
+      _menuItem(context, icon: Icons.event_repeat_outlined, title: 'Recurring bills', subtitle: 'Manage subscriptions and regular payments', onTap: () => _open(context, const RecurringBillsScreen())),
+      _sectionHeading(context, 'Shared finances', 'Keep track of expenses with other people'),
+      _menuItem(context, icon: Icons.people_outline_rounded, title: 'People & splits', subtitle: 'Balances, shared expenses and groups', onTap: () => _open(context, const PeopleSplitsScreen())),
+    ]),
+  );
+}
 
 class _SmartActionScreen extends StatelessWidget {
   const _SmartActionScreen();
