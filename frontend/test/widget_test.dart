@@ -7,7 +7,7 @@ import 'package:project_atlas/main.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Atlas starts and shows its six main destinations',
+  testWidgets('Shiru starts and shows its five main destinations',
       (WidgetTester tester) async {
     FlutterSecureStorage.setMockInitialValues({'atlas_access_token': 'test-token'});
     SharedPreferences.setMockInitialValues({
@@ -25,6 +25,5 @@ void main() {
     expect(find.text('Add'), findsOneWidget);
     expect(find.text('Ask'), findsOneWidget);
     expect(find.text('Shared'), findsOneWidget);
-    expect(find.text('Me'), findsOneWidget);
   });
 }
