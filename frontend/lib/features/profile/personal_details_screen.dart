@@ -20,6 +20,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   final _cityController = TextEditingController();
 
   String? _dateOfBirth;
+  String _profileEmoji = '🙂';
   bool _loading = true;
   bool _saving = false;
 
@@ -39,6 +40,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       _occupationController.text = prefs.getString('profile_occupation') ?? '';
       _cityController.text = prefs.getString('profile_city') ?? '';
       _dateOfBirth = prefs.getString('profile_dob');
+      _profileEmoji = prefs.getString('profile_emoji') ?? '🙂';
       _loading = false;
     });
   }
@@ -104,6 +106,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString('profile_name', _nameController.text.trim());
+    await prefs.setString('profile_emoji', _profileEmoji);
 
     await prefs.setString('profile_email', _emailController.text.trim());
 
@@ -187,25 +190,40 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 30),
             children: [
               Center(
-                child: Container(
-                  width: 86,
-                  height: 86,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF167D7F),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      _nameController.text.isNotEmpty
-                          ? _nameController.text[0].toUpperCase()
-                          : '?',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 88,
+                      height: 88,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE7F5F4),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(_profileEmoji, style: const TextStyle(fontSize: 43)),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                    const Text('Choose your avatar', style: TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: const ['🙂', '😊', '😎', '🦊', '🐼', '🐨', '🦋', '🌻', '🌈', '⭐', '🚀', '💎']
+                          .map((emoji) => emoji)
+                          .toList()
+                          .map((emoji) => emoji)
+                          .map((emoji) => ChoiceChip(
+                                label: Text(emoji, style: const TextStyle(fontSize: 21)),
+                                selected: _profileEmoji == emoji,
+                                onSelected: (_) => setState(() => _profileEmoji = emoji),
+                                showCheckmark: false,
+                                padding: const EdgeInsets.all(5),
+                              ))
+                          .toList(),
+                    ),
+                  ],
                 ),
               ),
 
