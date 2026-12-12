@@ -86,7 +86,7 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
       builder: (context, themeMode, child) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'Project Atlas',
+          title: 'Shiru',
 
           theme: ThemeData(
             useMaterial3: true,
@@ -308,7 +308,7 @@ class _PinLockScreenState extends State<_PinLockScreen> {
                   const SizedBox(height: 8),
 
                   Text(
-                    'Enter your PIN to unlock Atlas',
+                    'Shiru says: paws off until you unlock!',
                     style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
                   ),
 
@@ -644,7 +644,7 @@ class _AiScreenState extends State<_AiScreen> {
   double _income = 0;
   double _expenses = 0;
   String _answer =
-      'Hi! I’m Atlas. Ask me about your income, spending or balance.';
+      'Woof! I’m Shiru 🐶. Ask me about your income, spending or balance.';
 
   List<Map<String, dynamic>> _expenseData = [];
 
@@ -744,14 +744,14 @@ class _AiScreenState extends State<_AiScreen> {
       }
     } else if (q.contains('hello') || q.contains('hi') || q.contains('hey')) {
       response =
-          'Hey! 👋 I’m Atlas. Ask me anything about your spending, '
+          'Hey! 🐾 I’m Shiru. Ask me about your spending, '
           'income, balance or categories.';
     } else if (q.contains('thank')) {
       response = 'You’re welcome! 😊';
     } else {
       response =
           'I can help you understand your finances. '
-          'Try asking about your spending, income, balance, '
+          'Try asking Shiru about your spending, income, balance, '
           'or highest spending category.';
     }
 
@@ -793,14 +793,14 @@ class _AiScreenState extends State<_AiScreen> {
                   color: const Color(0xFFE7F5F4),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Center(child: Text('🐒', style: TextStyle(fontSize: 29))),
+                child: const Center(child: Text('🐶', style: TextStyle(fontSize: 31))),
               ),
               const SizedBox(width: 14),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Atlas AI',
+                    'Ask Shiru',
                     style: Theme.of(context).textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.bold),
                   ),
@@ -826,12 +826,12 @@ class _AiScreenState extends State<_AiScreen> {
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFE7F5F4),
-                  child: Text('🐒', style: TextStyle(fontSize: 24)),
+                  child: Text('🐶', style: TextStyle(fontSize: 25)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    _loading ? 'Analyzing your finances...' : _answer,
+                    _loading ? 'Sniffing out the numbers...' : _answer,
                     style: const TextStyle(fontSize: 16, height: 1.5),
                   ),
                 ),
@@ -842,7 +842,7 @@ class _AiScreenState extends State<_AiScreen> {
           const SizedBox(height: 20),
 
           Text(
-            'Ask Atlas',
+            'Ask Shiru',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
@@ -856,7 +856,7 @@ class _AiScreenState extends State<_AiScreen> {
               _sendMessage();
             },
             decoration: InputDecoration(
-              hintText: 'Ask Atlas anything...',
+              hintText: 'Ask Shiru anything...',
               filled: true,
               fillColor: Colors.white,
               border: OutlineInputBorder(
@@ -961,7 +961,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
   String _theme = 'Light';
 
   String _profileName = 'My Profile';
-  String _profileEmail = 'Manage your Atlas experience';
+  String _profileEmail = 'Manage your Shiru experience';
   @override
   void initState() {
     super.initState();
@@ -1224,7 +1224,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.download_outlined),
                   title: const Text('Export data'),
-                  subtitle: const Text('Export your Atlas settings and data'),
+                  subtitle: const Text('Export your Shiru settings and data'),
                   onTap: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(this.context).showSnackBar(
@@ -1239,7 +1239,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
                 ListTile(
                   leading: const Icon(Icons.upload_outlined),
                   title: const Text('Restore data'),
-                  subtitle: const Text('Restore a previous Atlas backup'),
+                  subtitle: const Text('Restore a previous Shiru backup'),
                   onTap: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(this.context).showSnackBar(
@@ -1332,7 +1332,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
               SwitchListTile(
                 secondary: const Icon(Icons.lock_outline_rounded),
                 title: const Text('PIN Lock'),
-                subtitle: const Text('Require a PIN when opening Atlas'),
+                subtitle: const Text('Require a PIN when opening Shiru'),
                 value: _pinEnabled,
                 onChanged: (value) {
                   Navigator.pop(context);
@@ -1548,12 +1548,12 @@ class _ProfileScreenState extends State<_ProfileScreen> {
 
           _ProfileTile(
             icon: Icons.info_outline_rounded,
-            title: 'About Atlas',
+            title: 'About Shiru',
             subtitle: 'Version 1.0.0',
             onTap: () {
               showAboutDialog(
                 context: context,
-                applicationName: 'Project Atlas',
+                applicationName: 'Shiru',
                 applicationVersion: '1.0.0',
                 applicationIcon: const Icon(
                   Icons.account_balance_wallet_rounded,
@@ -1571,7 +1571,7 @@ class _ProfileScreenState extends State<_ProfileScreen> {
 
           Center(
             child: Text(
-              'Project Atlas',
+              'Shiru',
               style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
             ),
           ),
