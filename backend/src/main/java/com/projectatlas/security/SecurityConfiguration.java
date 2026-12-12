@@ -52,7 +52,7 @@ public class SecurityConfiguration {
                 "Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"
         ));
         configuration.setExposedHeaders(List.of("Authorization"));
-        configuration.setAllowCredentials(true);
+        // The API authenticates with bearer tokens, not cross-site cookies.\n        configuration.setAllowCredentials(false);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
