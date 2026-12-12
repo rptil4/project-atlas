@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:project_atlas/features/income/income_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../money/people_splits_screen.dart';
-import '../payment_methods/payment_methods_screen.dart';
 import '../expenses/add_expense_screen.dart';
+import '../income/income_screen.dart';
 import '../budget/category_budget_screen.dart';
 import '../../core/services/financial_service.dart';
 import '../budget/budget_screen.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../expenses/expense_history_screen.dart';
+import '../profile/personal_details_screen.dart';
 
 //import '../smart_action/smart_action_screen.dart';
 
@@ -20,7 +21,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final FinancialService _service = FinancialService();
 
@@ -56,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>> _recurringBills = [];
 
   DateTime _selectedMonth = DateTime.now();
+  String _profileEmoji = '🙂';
 
   // ---------------------------------------------------------------------------
   // MONTH
@@ -195,7 +196,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _loadProfileEmoji();
     _load();
+  }
+
+  Future<void> _loadProfileEmoji() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _profileEmoji = prefs.getString('profile_emoji') ?? '🙂');
+  }
+
+  Future<void> _openProfile() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PersonalDetailsScreen()),
+    );
+    if (mounted) _loadProfileEmoji();
   }
 
   Future<void> _load() async {
@@ -370,80 +386,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      key: _scaffoldKey,
       backgroundColor: background,
-
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              const DrawerHeader(
-                child: Text(
-                  'Atlas',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                ),
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_wallet_rounded),
-                title: const Text('Income'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const IncomeScreen()),
-                  ).then((_) => _load());
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.account_balance_wallet_outlined),
-                title: const Text('Payment methods'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PaymentMethodsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.category_outlined),
-                title: const Text('Manage categories'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const CategoryBudgetScreen(),
-                    ),
-                  ).then((_) => _load());
-                },
-              ),
-
-              ListTile(
-                leading: const Icon(Icons.repeat_rounded),
-                title: const Text('Recurring bills'),
-                onTap: () {
-                  Navigator.pop(context);
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const RecurringBillsScreen(),
-                    ),
-                  ).then((_) => _load());
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
 
       body: SafeArea(
         child: RefreshIndicator(
@@ -584,6 +527,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header() {
     return Row(
       children: [
+        Material(
+          color: tealLight,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _openProfile,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Text(_profileEmoji, style: const TextStyle(fontSize: 25)),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -609,32 +568,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        _iconButton(Icons.menu_rounded, () {
-          _scaffoldKey.currentState?.openDrawer();
-        }),
       ],
     );
   }
 
-  Widget _iconButton(IconData icon, VoidCallback onTap) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: Colors.black.withOpacity(.035)),
-          ),
-          child: Icon(icon, color: textDark, size: 20),
-        ),
-      ),
-    );
-  }
 
   // ---------------------------------------------------------------------------
   // MONTH SELECTOR
@@ -690,14 +627,33 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------------------------------------------------------
 
   Widget _hero() {
-    final progress = _budgetAmount <= 0
-        ? 0.0
-        : (_spent / _budgetAmount).clamp(0.0, 1.0);
+    final progress = _budgetAmount <= 0 ? 0.0 : _spent / _budgetAmount;
+    final isOverBudget = _budgetAmount > 0 && progress > 1;
+    final mood = _loading
+        ? 'Getting things ready...'
+        : _budgetAmount <= 0
+            ? "Let's set a budget"
+            : isOverBudget
+                ? 'Uh-oh! Paws on the brakes'
+                : progress >= .8
+                    ? 'Easy does it, human'
+                    : progress >= .5
+                        ? 'Good human! On track'
+                        : 'Paw-some progress!';
+    final mascot = _loading
+        ? '🐶'
+        : _budgetAmount <= 0
+            ? '🐵'
+            : isOverBudget
+                ? '🙈'
+                : progress >= .8
+                    ? '🙊'
+                    : '🐶';
 
     return Container(
       width: double.infinity,
-      height: 175,
-      padding: const EdgeInsets.fromLTRB(20, 18, 18, 18),
+      height: 178,
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
@@ -715,17 +671,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Row(
         children: [
-          // LEFT SIDE
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(.12),
                     borderRadius: BorderRadius.circular(30),
@@ -741,7 +693,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -755,20 +706,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-
                 Row(
                   children: [
-                    const Icon(
-                      Icons.trending_up_rounded,
-                      color: Colors.white70,
-                      size: 16,
-                    ),
+                    const Icon(Icons.trending_up_rounded, color: Colors.white70, size: 16),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        _loading
-                            ? 'Loading...'
-                            : '${_money(_spent)} spent this month',
+                        _loading ? 'Loading your money...' : '${_money(_spent)} spent this month',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white70,
@@ -782,38 +726,55 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-
-          const SizedBox(width: 14),
-
-          // RIGHT SIDE — MONKEY + MINI PROGRESS
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 78,
-                height: 78,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.12),
-                  shape: BoxShape.circle,
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 104,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.14),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(.18)),
+                  ),
+                  child: Center(child: Text(mascot, style: const TextStyle(fontSize: 39))),
                 ),
-                child: const Center(
-                  child: Text('🐒', style: TextStyle(fontSize: 43)),
+                const SizedBox(height: 7),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    mood,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                _budgetAmount > 0
-                    ? '${(progress * 100).toStringAsFixed(0)}% used'
-                    : 'Set budget',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(height: 4),
+                Text(
+                  _budgetAmount > 0
+                      ? '${(progress * 100).clamp(0, 999).toStringAsFixed(0)}% of budget'
+                      : 'Your money buddy',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -1106,7 +1067,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return _emptyCard(
         icon: Icons.pie_chart_outline_rounded,
         title: 'No category budgets yet',
-        subtitle: 'Create category limits and Atlas will track them for you.',
+        subtitle: 'Set category limits and Shiru will keep an eye on them.',
         action: 'Set budgets',
         onTap: () {
           Navigator.push(
@@ -1437,7 +1398,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (_budgetAmount <= 0) {
       title = 'Give your money a target';
-      message = 'Set a monthly budget and Atlas will start showing you how much room you have.';
+      message = 'Set a monthly budget and Shiru will help you keep spending in check.';
       icon = Icons.lightbulb_outline_rounded;
     } else if (_budgetProgress >= 1) {
       title = 'Your budget needs attention';
@@ -1482,7 +1443,7 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'ATLAS INSIGHT',
+                  'SHIRU SNIFFS OUT',
                   style: TextStyle(
                     color: tealDark,
                     fontSize: 9,

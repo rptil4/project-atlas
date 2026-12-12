@@ -7,169 +7,77 @@ import '../budget/recurring_bills_screen.dart';
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Smart Action',
-          style: TextStyle(fontWeight: FontWeight.bold),
+  void _open(BuildContext context, Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  Widget _action(BuildContext context, {required IconData icon, required String title, required String subtitle, required VoidCallback onTap}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: ListTile(
+        minVerticalPadding: 12,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(13)),
+          child: Icon(icon, color: scheme.primary, size: 22),
         ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Smart Action',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'What would you like to add?',
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              _ActionCard(
-                icon: Icons.arrow_upward_rounded,
-                title: 'Expense',
-                subtitle: 'Track money spent',
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ExpenseScreen()),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 12),
-
-              _ActionCard(
-                icon: Icons.arrow_downward_rounded,
-                title: 'Income',
-                subtitle: 'Record money received',
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const IncomeScreen()),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 12),
-
-              _ActionCard(
-                icon: Icons.receipt_long_outlined,
-                title: 'Bill',
-                subtitle: 'Add an upcoming bill',
-                onTap: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const RecurringBillsScreen(),
-                    ),
-                  );
-                },
-              ),
-
-              const SizedBox(height: 12),
-
-              _ActionCard(
-                icon: Icons.flag_outlined,
-                title: 'Goal',
-                subtitle: 'Create a savings goal',
-                onTap: () {
-                  // We'll connect this later.
-                },
-              ),
-            ],
-          ),
-        ),
+        title: Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        trailing: Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+        onTap: onTap,
       ),
     );
   }
-}
 
-class _ActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _ActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+  Widget _heading(BuildContext context, String title, String subtitle) => Padding(
+    padding: const EdgeInsets.only(top: 22, bottom: 10),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 3),
+      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+    ]),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.black.withValues(alpha: 0.04)),
-          ),
-          child: Row(
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE6F4F4),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(icon, color: const Color(0xFF167D7F), size: 26),
-              ),
-
-              const SizedBox(width: 16),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
+                    Text('What’s the money move today?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                    const SizedBox(height: 5),
+                    Text('Pick a task. Shiru’s got your back.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   ],
                 ),
               ),
-
-              const Icon(Icons.chevron_right_rounded, color: Colors.black38),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const Text('🐶', style: TextStyle(fontSize: 35)),
+              ),
             ],
           ),
-        ),
+          _heading(context, 'Money movement', 'Record money spent or received'),
+          _action(context, icon: Icons.north_east_rounded, title: 'Add expense', subtitle: 'Record a purchase or payment', onTap: () => _open(context, const ExpenseScreen())),
+          _action(context, icon: Icons.south_west_rounded, title: 'Add income', subtitle: 'Record salary or another source of income', onTap: () => _open(context, const IncomeScreen())),
+          _heading(context, 'Upcoming payments', 'Keep regular commitments organised'),
+          _action(context, icon: Icons.event_repeat_outlined, title: 'Recurring bill', subtitle: 'Add rent, subscriptions or regular bills', onTap: () => _open(context, const RecurringBillsScreen())),
+        ],
       ),
     );
   }
