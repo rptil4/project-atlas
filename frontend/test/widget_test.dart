@@ -16,7 +16,9 @@ void main() {
     });
 
     await tester.pumpWidget(const ProjectAtlasApp());
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Money'), findsOneWidget);
