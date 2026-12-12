@@ -14,6 +14,21 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
   final FinancialService _financialService = FinancialService();
   final Map<String, TextEditingController> _controllers = {};
 
+  // Keep the starter categories available even on accounts whose database
+  // has not yet been seeded with system categories.
+  static const List<String> _defaultCategories = [
+    'Food',
+    'Transport',
+    'Shopping',
+    'Bills',
+    'Entertainment',
+    'Other',
+  ];
+
+  static const Color _teal = Color(0xFF167D7F);
+  static const Color _ink = Color(0xFF183333);
+  static const Color _muted = Color(0xFF718080);
+
   late final String _month;
   List<String> _categories = [];
   bool _isLoading = true;
@@ -28,7 +43,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
   }
 
   Future<void> _loadBudgets() async {
-    setState(() => _isLoading = true);
+    if (mounted) setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
         _financialService.getCategories(),
@@ -36,21 +51,31 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
       ]);
       if (!mounted) return;
 
-      final categories = results[0]
+      final serverCategories = results[0]
           .map((item) => (item['name'] ?? '').toString().trim())
           .where((name) => name.isNotEmpty)
-          .toSet()
-          .toList()
-        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+          .toSet();
 
-      final budgets = results[1];
-      for (final controller in _controllers.values) {
-        controller.clear();
+      // Defaults appear first, followed by the user's own categories.
+      final categories = <String>[
+        ..._defaultCategories,
+        ...serverCategories.where((name) =>
+            !_defaultCategories.any((value) =>
+                value.toLowerCase() == name.toLowerCase())),
+      ];
+
+      final active = categories.toSet();
+      for (final key in _controllers.keys.toList()) {
+        if (!active.contains(key)) {
+          _controllers.remove(key)?.dispose();
+        }
       }
       for (final category in categories) {
         _controllers.putIfAbsent(category, TextEditingController.new);
+        _controllers[category]!.clear();
       }
-      for (final budget in budgets) {
+
+      for (final budget in results[1]) {
         final category = budget['category']?.toString();
         final amount = (budget['amount'] as num?)?.toDouble();
         if (category != null && amount != null &&
@@ -60,6 +85,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
           );
         }
       }
+
       setState(() {
         _categories = categories;
         _isLoading = false;
@@ -77,13 +103,16 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isSaving = true);
     try {
+      var savedCount = 0;
       for (final category in _categories) {
         final text = _controllers[category]!.text.trim();
         if (text.isEmpty) continue;
 
         final amount = double.tryParse(text);
         if (amount == null || !amount.isFinite || amount <= 0) {
-          throw FormatException('Enter a valid amount greater than zero for $category.');
+          throw FormatException(
+            'Enter a valid amount greater than zero for $category.',
+          );
         }
 
         await _financialService.saveCategoryBudget(
@@ -91,13 +120,18 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
           amount: amount,
           month: _month,
         );
+        savedCount++;
       }
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Category budgets saved successfully')),
+        SnackBar(
+          content: Text(savedCount == 0
+              ? 'No limits entered yet. Add an amount to save a budget.'
+              : '$savedCount category ${savedCount == 1 ? 'budget' : 'budgets'} saved'),
+        ),
       );
-      Navigator.pop(context, true);
+      if (savedCount > 0) Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -133,82 +167,251 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
     if (mounted) await _loadBudgets();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Category Budgets'),
-        actions: [
-          TextButton.icon(
-            onPressed: _openCategories,
-            icon: const Icon(Icons.add),
-            label: const Text('Add category'),
-          ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Text(
-                  _monthLabel,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Set a spending limit for each of your categories.',
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
-                const SizedBox(height: 24),
-                if (_categories.isEmpty)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.category_outlined, size: 40),
-                          const SizedBox(height: 12),
-                          const Text('No categories yet'),
-                          const SizedBox(height: 8),
-                          FilledButton.icon(
-                            onPressed: _openCategories,
-                            icon: const Icon(Icons.add),
-                            label: const Text('Create a category'),
-                          ),
-                        ],
-                      ),
+  IconData _categoryIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'food':
+      case 'groceries':
+        return Icons.restaurant_rounded;
+      case 'transport':
+        return Icons.directions_car_rounded;
+      case 'shopping':
+        return Icons.shopping_bag_rounded;
+      case 'bills':
+        return Icons.receipt_long_rounded;
+      case 'entertainment':
+        return Icons.movie_rounded;
+      case 'health':
+        return Icons.favorite_rounded;
+      case 'home':
+        return Icons.home_rounded;
+      case 'other':
+      case 'misc':
+        return Icons.category_rounded;
+      default:
+        return Icons.sell_outlined;
+    }
+  }
+
+  Widget _budgetCard(String category, double width) {
+    final controller = _controllers[category]!;
+    return SizedBox(
+      width: width,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFE5ECEB)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF183333).withValues(alpha: .035),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F5F3),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(_categoryIcon(category), color: _teal, size: 21),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
-                  )
-                else ...[
-                  ..._categories.map(
-                    (category) => Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: TextField(
-                        controller: _controllers[category],
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        textInputAction: TextInputAction.next,
-                        decoration: InputDecoration(
-                          labelText: category,
-                          prefixText: '₹ ',
-                          hintText: 'Monthly limit',
-                          filled: true,
-                          fillColor: Colors.white,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
+                  ),
+                  const SizedBox(height: 7),
+                  SizedBox(
+                    height: 43,
+                    child: TextField(
+                      controller: controller,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        prefixText: '₹ ',
+                        hintText: 'Monthly limit',
+                        hintStyle: const TextStyle(fontSize: 12, color: _muted),
+                        filled: true,
+                        fillColor: const Color(0xFFF6F9F8),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(11),
+                          borderSide: BorderSide.none,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  SizedBox(
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F8F7),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFF5F8F7),
+        title: const Text('Category budgets'),
+        actions: [
+          TextButton.icon(
+            onPressed: _openCategories,
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: const Text('Manage'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth > 980 ? 900.0 : constraints.maxWidth;
+                final contentWidth = maxWidth - 40;
+                final twoColumns = contentWidth >= 660;
+                final cardWidth = twoColumns ? (contentWidth - 14) / 2 : contentWidth;
+
+                return Center(
+                  child: SizedBox(
+                    width: maxWidth,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFE2F3F0), Color(0xFFF0F8F6)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _monthLabel,
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 7),
+                              const Text(
+                                'Give your spending a plan. Add a monthly limit only to the categories you want to track.',
+                                style: TextStyle(color: _muted, height: 1.4),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  const Icon(Icons.lightbulb_outline_rounded, size: 17, color: _teal),
+                                  const SizedBox(width: 7),
+                                  Expanded(
+                                    child: Text(
+                                      'Leave a category blank if you don’t need a limit.',
+                                      style: TextStyle(
+                                        color: _teal.withValues(alpha: .95),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Your spending categories',
+                                style: TextStyle(
+                                  color: _ink,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              '${_categories.length} categories',
+                              style: const TextStyle(color: _muted, fontSize: 12),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (_categories.isEmpty)
+                          const Text('No categories available yet.')
+                        else
+                          Wrap(
+                            spacing: 14,
+                            runSpacing: 12,
+                            children: _categories
+                                .map((category) => _budgetCard(category, cardWidth))
+                                .toList(),
+                          ),
+                        const SizedBox(height: 18),
+                        OutlinedButton.icon(
+                          onPressed: _openCategories,
+                          icon: const Icon(Icons.add_rounded),
+                          label: const Text('Add or edit categories'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: _teal,
+                            side: const BorderSide(color: Color(0xFFB9D9D5)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+      bottomNavigationBar: _isLoading
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 900),
+                  child: SizedBox(
+                    width: double.infinity,
                     height: 54,
                     child: FilledButton(
                       onPressed: _isSaving ? null : _saveBudgets,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _teal,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                      ),
                       child: _isSaving
                           ? const SizedBox(
                               width: 22,
@@ -218,11 +421,14 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Save Category Budgets'),
+                          : const Text(
+                              'Save monthly limits',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                            ),
                     ),
                   ),
-                ],
-              ],
+                ),
+              ),
             ),
     );
   }
