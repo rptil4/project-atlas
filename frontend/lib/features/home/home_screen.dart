@@ -705,7 +705,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _loading ? 'Loading your money...' : '${_money(_spent)} spent in ${_monthName.split(' ').first}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white.withOpacity(.82),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
