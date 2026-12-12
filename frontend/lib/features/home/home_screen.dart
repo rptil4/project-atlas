@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:project_atlas/features/income/income_screen.dart';
 
 import '../money/people_splits_screen.dart';
-import '../payment_methods/payment_methods_screen.dart';
 import '../expenses/add_expense_screen.dart';
 import '../budget/category_budget_screen.dart';
 import '../../core/services/financial_service.dart';
