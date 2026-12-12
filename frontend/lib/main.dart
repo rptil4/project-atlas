@@ -793,7 +793,7 @@ class _AiScreenState extends State<_AiScreen> {
                   color: const Color(0xFFE7F5F4),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.auto_awesome, color: Color(0xFF167D7F)),
+                child: const Center(child: Text('🐒', style: TextStyle(fontSize: 29))),
               ),
               const SizedBox(width: 14),
               Column(
@@ -826,7 +826,7 @@ class _AiScreenState extends State<_AiScreen> {
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFE7F5F4),
-                  child: Icon(Icons.auto_awesome, color: Color(0xFF167D7F)),
+                  child: Text('🐒', style: TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
