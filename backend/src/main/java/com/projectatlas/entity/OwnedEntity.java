@@ -18,9 +18,11 @@ public abstract class OwnedEntity {
     public String getOwnerEmail() { return ownerEmail; }
     public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
 
+    protected boolean isGlobalRecord() { return false; }
+
     @PrePersist
     protected void assignOwner() {
-        if (ownerEmail != null) return;
+        if (isGlobalRecord() || ownerEmail != null) return;
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth != null && auth.isAuthenticated()
                 && auth.getPrincipal() instanceof String email
