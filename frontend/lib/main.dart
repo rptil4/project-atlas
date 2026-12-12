@@ -375,7 +375,6 @@ class _AtlasShellState extends State<AtlasShell> {
     SmartActionScreen(),
     _AiScreen(),
     PeopleSplitsScreen(),
-    _ProfileScreen(),
   ];
 
   @override
@@ -414,11 +413,6 @@ class _AtlasShellState extends State<AtlasShell> {
             icon: Icon(Icons.people_alt_outlined),
             selectedIcon: Icon(Icons.people_alt),
             label: 'Shared',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Me',
           ),
         ],
       ),
