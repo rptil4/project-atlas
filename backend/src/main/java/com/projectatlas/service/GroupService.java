@@ -6,6 +6,7 @@ import com.projectatlas.entity.GroupExpenseShare;
 import com.projectatlas.entity.Person;
 import com.projectatlas.repository.GroupExpenseRepository;
 import com.projectatlas.repository.GroupExpenseShareRepository;
+import com.projectatlas.security.CurrentAccount;
 import com.projectatlas.repository.GroupRepository;
 import com.projectatlas.repository.PersonRepository;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class GroupService {
                     continue;
                 }
 
-                Person person = personRepository.findById(personId)
+                Person person = personRepository.findByIdAndOwnerEmail(personId, CurrentAccount.email())
                         .orElseThrow(() ->
                                 new RuntimeException(
                                         "Person not found: " + personId));
@@ -69,13 +70,13 @@ public class GroupService {
 
     public Group getGroup(Long groupId) {
 
-        return groupRepository.findById(groupId)
+        return groupRepository.findByIdAndOwnerEmail(groupId, CurrentAccount.email())
                 .orElseThrow(() ->
                         new RuntimeException("Group not found"));
     }
 
     public List<Group> getAllGroups() {
-        return groupRepository.findAll();
+        return groupRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     public Group updateGroup(
@@ -102,7 +103,7 @@ public class GroupService {
          * Delete expenses first because they reference the group.
          */
         List<GroupExpense> expenses =
-                expenseRepository.findByGroupIdOrderByCreatedAtDesc(groupId);
+                expenseRepository.findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(groupId, CurrentAccount.email());
 
         for (GroupExpense expense : expenses) {
             shareRepository.deleteAll(expense.getShares());
@@ -189,7 +190,7 @@ public GroupExpense createExpense(
     Person paidBy = null;
 
     if (paidByPersonId != null) {
-        paidBy = personRepository.findById(paidByPersonId)
+        paidBy = personRepository.findByIdAndOwnerEmail(paidByPersonId, CurrentAccount.email())
                 .orElseThrow(() ->
                         new RuntimeException("Payer person not found"));
 
@@ -499,7 +500,7 @@ public BalanceResponse calculateBalances(Long groupId) {
         // -----------------------------------------
 
         List<GroupExpenseShare> shares =
-                shareRepository.findAll()
+                shareRepository.findAllByOwnerEmail(CurrentAccount.email())
                         .stream()
                         .filter(share ->
                                 share.getExpense() != null
