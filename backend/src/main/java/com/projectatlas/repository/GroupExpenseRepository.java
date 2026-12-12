@@ -1,12 +1,12 @@
 package com.projectatlas.repository;
 
 import com.projectatlas.entity.GroupExpense;
-import org.springframework.data.jpa.repository.JpaRepository;
+
 
 import java.util.List;
 
 public interface GroupExpenseRepository
-        extends JpaRepository<GroupExpense, Long> {
+        extends OwnedRepository<GroupExpense> {
 
-    List<GroupExpense> findByGroupIdOrderByCreatedAtDesc(Long groupId);
+    List<GroupExpense> findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(Long groupId, String ownerEmail);
 }
