@@ -9,7 +9,7 @@ import jakarta.persistence.*;
         @UniqueConstraint(columnNames = {"category", "month"})
     }
 )
-public class CategoryBudget {
+public class CategoryBudget extends OwnedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
