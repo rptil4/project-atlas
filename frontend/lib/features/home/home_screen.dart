@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:project_atlas/features/income/income_screen.dart';
 
 import '../money/people_splits_screen.dart';
@@ -9,6 +10,7 @@ import '../../core/services/financial_service.dart';
 import '../budget/budget_screen.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../expenses/expense_history_screen.dart';
+import '../profile/personal_details_screen.dart';
 
 //import '../smart_action/smart_action_screen.dart';
 
@@ -56,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>> _recurringBills = [];
 
   DateTime _selectedMonth = DateTime.now();
+  String _profileEmoji = '🙂';
 
   // ---------------------------------------------------------------------------
   // MONTH
@@ -195,7 +198,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _loadProfileEmoji();
     _load();
+  }
+
+  Future<void> _loadProfileEmoji() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _profileEmoji = prefs.getString('profile_emoji') ?? '🙂');
+  }
+
+  Future<void> _openProfile() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const PersonalDetailsScreen()),
+    );
+    if (mounted) _loadProfileEmoji();
   }
 
   Future<void> _load() async {
@@ -584,6 +602,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _header() {
     return Row(
       children: [
+        Material(
+          color: tealLight,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: _openProfile,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: Text(_profileEmoji, style: const TextStyle(fontSize: 25)),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
