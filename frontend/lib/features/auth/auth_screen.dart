@@ -41,7 +41,15 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await _auth.login(email: _email.text.trim(), password: _password.text);
       }
-      if (mounted) widget.onAuthenticated();
+      if (mounted) {
+        // Close the active text input before AuthScreen is replaced by the
+        // authenticated app shell. Otherwise the keyboard can deliver a
+        // final FocusNode notification to a controller disposed with this
+        // screen.
+        FocusManager.instance.primaryFocus?.unfocus();
+        await WidgetsBinding.instance.endOfFrame;
+        if (mounted) widget.onAuthenticated();
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
