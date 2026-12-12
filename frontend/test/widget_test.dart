@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:project_atlas/main.dart';
 
@@ -8,6 +9,7 @@ void main() {
 
   testWidgets('Atlas starts and shows its six main destinations',
       (WidgetTester tester) async {
+    FlutterSecureStorage.setMockInitialValues({'atlas_access_token': 'test-token'});
     SharedPreferences.setMockInitialValues({
       'pin_enabled': false,
       'theme': 'Light',
