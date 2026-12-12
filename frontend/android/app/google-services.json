@@ -1,0 +1,37 @@
+{
+  "project_info": {
+    "project_number": "220201218847",
+    "project_id": "budgetpro-fed17",
+    "storage_bucket": "budgetpro-fed17.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:220201218847:android:4178b8cf95bdf6b7cb362a",
+        "android_client_info": { "package_name": "com.example.budget_pro" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyDVuCVx9eNNFA7Rk4qTz9X7EudYDpIRBrY" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:220201218847:android:0cb3316e216c1606cb362a",
+        "android_client_info": { "package_name": "com.projectatlas.project_atlas" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyDVuCVx9eNNFA7Rk4qTz9X7EudYDpIRBrY" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:220201218847:android:2bacb3663827286acb362a",
+        "android_client_info": { "package_name": "com.shiru.crazyhosts" }
+      },
+      "oauth_client": [],
+      "api_key": [{ "current_key": "AIzaSyDVuCVx9eNNFA7Rk4qTz9X7EudYDpIRBrY" }],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}
