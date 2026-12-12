@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/financial_service.dart';
 import '../../core/services/expense_service.dart';
 import '../budget/recurring_bills_screen.dart';
+import '../money/people_splits_screen.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -47,14 +48,38 @@ class SmartActionScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
         children: [
-          Text('Add a transaction', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-          const SizedBox(height: 5),
-          Text('Choose what you want to record. It only takes a moment.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('What’s the move today?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                    const SizedBox(height: 5),
+                    Text('Pick an action. I’ll keep your money organised.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                  ],
+                ),
+              ),
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const Text('🐒', style: TextStyle(fontSize: 34)),
+              ),
+            ],
+          ),
           _heading(context, 'Money movement', 'Record money spent or received'),
           _action(context, icon: Icons.north_east_rounded, title: 'Add expense', subtitle: 'Record a purchase or payment', onTap: () => _open(context, const ExpenseScreen())),
           _action(context, icon: Icons.south_west_rounded, title: 'Add income', subtitle: 'Record salary or another source of income', onTap: () => _open(context, const IncomeScreen())),
           _heading(context, 'Upcoming payments', 'Keep regular commitments organised'),
           _action(context, icon: Icons.event_repeat_outlined, title: 'Recurring bill', subtitle: 'Add rent, subscriptions or regular bills', onTap: () => _open(context, const RecurringBillsScreen())),
+          _heading(context, 'Together', 'Money is easier when everyone is in sync'),
+          _action(context, icon: Icons.people_alt_outlined, title: 'People & splits', subtitle: 'Track shared expenses and settle balances', onTap: () => _open(context, const PeopleSplitsScreen())),
         ],
       ),
     );
