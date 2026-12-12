@@ -4,6 +4,7 @@ import com.projectatlas.entity.Debt;
 import com.projectatlas.entity.Person;
 import com.projectatlas.repository.DebtRepository;
 import com.projectatlas.repository.PersonRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,19 +28,19 @@ public class DebtController {
 
     @GetMapping
     public List<Debt> getDebts() {
-        return debtRepository.findAll();
+        return debtRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @GetMapping("/open")
     public List<Debt> getOpenDebts() {
-        return debtRepository.findBySettledFalseOrderByDateDesc();
+        return debtRepository.findBySettledFalseAndOwnerEmailOrderByDateDesc(CurrentAccount.email());
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Debt createDebt(@RequestBody DebtRequest request) {
 
-        Person person = personRepository.findById(request.personId())
+        Person person = personRepository.findByIdAndOwnerEmail(request.personId(), CurrentAccount.email())
                 .orElseThrow(() -> new RuntimeException("Person not found"));
 
         Debt debt = new Debt();
@@ -56,7 +57,7 @@ public class DebtController {
     @PutMapping("/{id}/settle")
     public Debt settleDebt(@PathVariable Long id) {
 
-        Debt debt = debtRepository.findById(id)
+        Debt debt = debtRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .orElseThrow(() -> new RuntimeException("Debt not found"));
 
         debt.setSettled(true);
@@ -66,7 +67,7 @@ public class DebtController {
 
     @DeleteMapping("/{id}")
     public void deleteDebt(@PathVariable Long id) {
-        debtRepository.deleteById(id);
+        debtRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(debtRepository::delete);
     }
 
     public record DebtRequest(
