@@ -44,7 +44,7 @@ class _ShiruWelcomeGalleryState extends State<ShiruWelcomeGallery> {
         final availableWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : 420.0;
-        final sceneHeight = widget.height.clamp(176.0, 248.0);
+        final sceneHeight = widget.height.clamp(176.0, 248.0).toDouble();
 
         return Column(
           children: [
