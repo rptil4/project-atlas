@@ -167,50 +167,14 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
   Future<String?> _categoryDialog({
     String? initialName,
     String title = 'Add category',
-  }) async {
-    final controller = TextEditingController(text: initialName ?? '');
-
-    final result = await showDialog<String>(
+  }) {
+    return showDialog<String>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: Text(title),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Category name',
-              hintText: 'e.g. Gym',
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-              },
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final name = controller.text.trim();
-
-                if (name.isEmpty) {
-                  return;
-                }
-
-                Navigator.of(dialogContext).pop(name);
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _CategoryNameDialog(
+        initialName: initialName ?? '',
+        title: title,
+      ),
     );
-
-    controller.dispose();
-
-    return result;
   }
 
   @override
@@ -322,6 +286,75 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+class _CategoryNameDialog extends StatefulWidget {
+  const _CategoryNameDialog({
+    required this.initialName,
+    required this.title,
+  });
+
+  final String initialName;
+  final String title;
+
+  @override
+  State<_CategoryNameDialog> createState() => _CategoryNameDialogState();
+}
+
+class _CategoryNameDialogState extends State<_CategoryNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(
+          labelText: 'Category name',
+          hintText: 'e.g. Gym',
+        ),
+        onSubmitted: (value) {
+          final name = value.trim();
+          if (name.isNotEmpty) Navigator.of(context).pop(name);
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            Navigator.of(context).pop();
+          },
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final name = _controller.text.trim();
+            if (name.isEmpty) return;
+            FocusManager.instance.primaryFocus?.unfocus();
+            Navigator.of(context).pop(name);
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }
