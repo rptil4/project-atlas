@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.Expense;
 import com.projectatlas.repository.ExpenseRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,7 +25,7 @@ public class ExpenseController {
 
     @GetMapping
     public List<Expense> getExpenses() {
-        return expenseRepository.findAll();
+        return expenseRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @PutMapping("/{id}")
@@ -32,7 +33,7 @@ public class ExpenseController {
             @PathVariable Long id,
             @RequestBody Expense request) {
 
-        Expense expense = expenseRepository.findById(id)
+        Expense expense = expenseRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .orElseThrow(() -> new RuntimeException("Expense not found"));
 
         expense.setAmount(request.getAmount());
@@ -45,6 +46,6 @@ public class ExpenseController {
 
     @DeleteMapping("/{id}")
     public void deleteExpense(@PathVariable Long id) {
-        expenseRepository.deleteById(id);
+        expenseRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(expenseRepository::delete);
     }
 }
