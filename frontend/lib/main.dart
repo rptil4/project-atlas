@@ -90,7 +90,7 @@ class _ProjectAtlasAppState extends State<ProjectAtlasApp> {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           scaffoldMessengerKey: shiruScaffoldMessengerKey,
-          title: 'Shiru',
+          title: 'Shiru – The Finance App',
 
           theme: ThemeData(
             useMaterial3: true,
