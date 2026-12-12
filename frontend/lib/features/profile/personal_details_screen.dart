@@ -32,6 +32,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
 
   Future<void> _loadDetails() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
 
     setState(() {
       _nameController.text = prefs.getString('profile_name') ?? '';
@@ -210,19 +211,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                       alignment: WrapAlignment.center,
                       spacing: 10,
                       runSpacing: 10,
-                      children: const ['🙂', '😊', '😎', '🦊', '🐼', '🐨', '🦋', '🌻', '🌈', '⭐', '🚀', '💎']
-                          .map((emoji) => emoji)
-                          .toList()
-                          .map((emoji) => emoji)
-                          .map((emoji) => ChoiceChip(
-                                label: Text(emoji, style: const TextStyle(fontSize: 21)),
-                                selected: _profileEmoji == emoji,
-                                onSelected: (_) => setState(() => _profileEmoji = emoji),
-                                showCheckmark: false,
-                                padding: const EdgeInsets.all(5),
-                              ))
-                          .toList(),
-                    ),
+                      children: [
+                        '🙂', '😊', '😎', '🦊', '🐼', '🐨',
+                        '🦋', '🌻', '🌈', '⭐', '🚀', '💎',
+                      ].map((emoji) => ChoiceChip(
+                            label: Text(emoji, style: const TextStyle(fontSize: 21)),
+                            selected: _profileEmoji == emoji,
+                            onSelected: (_) => setState(() => _profileEmoji = emoji),
+                            showCheckmark: false,
+                            padding: const EdgeInsets.all(5),
+                          )).toList(),
+                    ),,
                   ],
                 ),
               ),
