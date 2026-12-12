@@ -129,7 +129,7 @@ class SmartActionScreen extends StatelessWidget {
       ),
     );
   }
-}}
+}
 
 // -----------------------------------------------------------------------------
 // EXPENSE
