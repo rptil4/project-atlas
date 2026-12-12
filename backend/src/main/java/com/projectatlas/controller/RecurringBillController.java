@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.RecurringBill;
 import com.projectatlas.repository.RecurringBillRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,12 +27,12 @@ public class RecurringBillController {
 
     @GetMapping
     public List<RecurringBill> getAll() {
-        return repository.findAll();
+        return repository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @GetMapping("/active")
     public List<RecurringBill> getActive() {
-        return repository.findByActiveTrue();
+        return repository.findByActiveTrueAndOwnerEmail(CurrentAccount.email());
     }
 
     @PutMapping("/{id}")
@@ -39,7 +40,7 @@ public class RecurringBillController {
             @PathVariable Long id,
             @RequestBody RecurringBill bill) {
 
-        return repository.findById(id)
+        return repository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .map(existing -> {
                     existing.setName(bill.getName());
                     existing.setAmount(bill.getAmount());
@@ -57,6 +58,6 @@ public class RecurringBillController {
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
-        repository.deleteById(id);
+        repository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(repository::delete);
     }
 }
