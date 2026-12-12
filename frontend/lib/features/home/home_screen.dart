@@ -630,61 +630,54 @@ class _HomeScreenState extends State<HomeScreen> {
     final progress = _budgetAmount <= 0 ? 0.0 : _spent / _budgetAmount;
     final isOverBudget = _budgetAmount > 0 && progress > 1;
     final mood = _loading
-        ? 'Getting things ready...'
+        ? 'Getting things ready'
         : _budgetAmount <= 0
-            ? "Let's set a budget"
+            ? 'Start with a simple plan'
             : isOverBudget
-                ? 'Uh-oh! Paws on the brakes'
+                ? 'Time to slow the spending'
                 : progress >= .8
-                    ? 'Easy does it, human'
+                    ? 'A little room to breathe'
                     : progress >= .5
-                        ? 'Good human! On track'
-                        : 'Paw-some progress!';
-    final mascot = _loading
-        ? '🐶'
-        : _budgetAmount <= 0
-            ? '🐵'
-            : isOverBudget
-                ? '🙈'
-                : progress >= .8
-                    ? '🙊'
-                    : '🐶';
+                        ? 'You are finding your rhythm'
+                        : 'Looking good so far';
+    final compact = MediaQuery.sizeOf(context).width < 520;
+    final mascotWidth = compact ? 104.0 : 142.0;
 
     return Container(
       width: double.infinity,
-      height: 178,
-      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+      constraints: const BoxConstraints(minHeight: 174),
+      padding: EdgeInsets.fromLTRB(compact ? 18 : 24, 18, compact ? 12 : 22, 18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1B9294), Color(0xFF075E60)],
+          colors: [Color(0xFF168D8D), Color(0xFF075C5E)],
         ),
         boxShadow: [
           BoxShadow(
-            color: teal.withOpacity(.16),
+            color: teal.withOpacity(.14),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.12),
+                    color: Colors.white.withOpacity(.14),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white.withOpacity(.10)),
                   ),
                   child: const Text(
-                    'AVAILABLE TO SPEND',
+                    'READY WHEN YOU ARE',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 9,
@@ -693,31 +686,49 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 15),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
                     _loading ? '...' : _money(_available),
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 36,
+                      fontSize: compact ? 32 : 40,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -1.2,
                     ),
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  _loading ? 'Loading your money...' : '${_money(_spent)} spent in ${_monthName.split(' ').first}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white.withOpacity(.82),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
-                    const Icon(Icons.trending_up_rounded, color: Colors.white70, size: 16),
+                    Icon(
+                      isOverBudget ? Icons.savings_outlined : Icons.auto_awesome_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
                     const SizedBox(width: 6),
-                    Flexible(
+                    Expanded(
                       child: Text(
-                        _loading ? 'Loading your money...' : '${_money(_spent)} spent this month',
+                        mood,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Colors.white70,
+                          color: Colors.white,
                           fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -726,51 +737,41 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           SizedBox(
-            width: 104,
+            width: mascotWidth,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 70,
-                  height: 70,
+                  height: compact ? 104 : 126,
+                  width: mascotWidth,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.14),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withOpacity(.18)),
-                  ),
-                  child: Center(child: Text(mascot, style: const TextStyle(fontSize: 39))),
-                ),
-                const SizedBox(height: 7),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.15),
+                    color: Colors.white.withOpacity(.10),
                     borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(.16)),
                   ),
-                  child: Text(
-                    mood,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(
+                    'assets/images/welcome_shiro_garden.webp',
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Center(
+                      child: Text('🐶', style: TextStyle(fontSize: 48)),
                     ),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 7),
                 Text(
                   _budgetAmount > 0
-                      ? '${(progress * 100).clamp(0, 999).toStringAsFixed(0)}% of budget'
-                      : 'Your money buddy',
+                      ? '${(progress * 100).clamp(0, 999).toStringAsFixed(0)}% of budget used'
+                      : 'Your Shiru sidekick',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 9,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
