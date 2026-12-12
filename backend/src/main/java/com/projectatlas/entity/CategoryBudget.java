@@ -6,7 +6,7 @@ import jakarta.persistence.*;
 @Table(
     name = "category_budgets",
     uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"category", "month"})
+        @UniqueConstraint(columnNames = {"category", "month", "owner_email"})
     }
 )
 public class CategoryBudget extends OwnedEntity {
