@@ -205,7 +205,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   textInputAction: TextInputAction.next,
                   maxLength: 16,
                   inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\\s-]')),
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9+()\s-]')),
                   ],
                   decoration: const InputDecoration(
                     labelText: 'Mobile number',
