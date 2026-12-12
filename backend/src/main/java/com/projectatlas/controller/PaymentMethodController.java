@@ -55,7 +55,7 @@ public class PaymentMethodController {
             return ResponseEntity.notFound().build();
         }
 
-        repository.deleteById(id);
+        repository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(repository::delete);
         return ResponseEntity.noContent().build();
     }
 }
