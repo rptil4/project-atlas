@@ -221,7 +221,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                             showCheckmark: false,
                             padding: const EdgeInsets.all(5),
                           )).toList(),
-                    ),,
+                    ),
                   ],
                 ),
               ),
