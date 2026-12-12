@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/services/financial_service.dart';
 import '../../core/services/expense_service.dart';
 import '../budget/recurring_bills_screen.dart';
-import '../money/people_splits_screen.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -78,8 +77,6 @@ class SmartActionScreen extends StatelessWidget {
           _action(context, icon: Icons.south_west_rounded, title: 'Add income', subtitle: 'Record salary or another source of income', onTap: () => _open(context, const IncomeScreen())),
           _heading(context, 'Upcoming payments', 'Keep regular commitments organised'),
           _action(context, icon: Icons.event_repeat_outlined, title: 'Recurring bill', subtitle: 'Add rent, subscriptions or regular bills', onTap: () => _open(context, const RecurringBillsScreen())),
-          _heading(context, 'Together', 'Money is easier when everyone is in sync'),
-          _action(context, icon: Icons.people_alt_outlined, title: 'People & splits', subtitle: 'Track shared expenses and settle balances', onTap: () => _open(context, const PeopleSplitsScreen())),
         ],
       ),
     );
