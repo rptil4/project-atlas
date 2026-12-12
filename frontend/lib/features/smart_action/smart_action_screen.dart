@@ -4,6 +4,7 @@ import '../../core/services/financial_service.dart';
 import '../../core/services/expense_service.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../payment_methods/payment_methods_screen.dart';
+import '../money/people_splits_screen.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -42,42 +43,88 @@ class SmartActionScreen extends StatelessWidget {
     ]),
   );
 
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 22, 20, 30),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+  Widget _primaryAction(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color tint,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('What’s the money move today?', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5)),
-                    const SizedBox(height: 5),
-                    Text('Pick a task. Shiru’s got your back.', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                  ],
-                ),
-              ),
               Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: const Text('🐶', style: TextStyle(fontSize: 35)),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(color: tint.withValues(alpha: .12), borderRadius: BorderRadius.circular(14)),
+                child: Icon(icon, color: tint, size: 24),
               ),
+              const SizedBox(height: 14),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              const SizedBox(height: 4),
+              Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
             ],
           ),
-          _heading(context, 'Money movement', 'Record money spent or received'),
-          _action(context, icon: Icons.north_east_rounded, title: 'Add expense', subtitle: 'Record a purchase or payment', onTap: () => _open(context, const ExpenseScreen())),
-          _action(context, icon: Icons.south_west_rounded, title: 'Add income', subtitle: 'Record salary or another source of income', onTap: () => _open(context, const IncomeScreen())),
-          _heading(context, 'Upcoming payments', 'Keep regular commitments organised'),
-          _action(context, icon: Icons.event_repeat_outlined, title: 'Recurring bill', subtitle: 'Add rent, subscriptions or regular bills', onTap: () => _open(context, const RecurringBillsScreen())),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final teal = Theme.of(context).colorScheme.primary;
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 36),
+        children: [
+          Text('Make a money move', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.6)),
+          const SizedBox(height: 6),
+          Text('What would you like to add today?', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 22),
+          LayoutBuilder(builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 620 ? 4 : 2;
+            final gap = 12.0;
+            final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                SizedBox(width: width, child: _primaryAction(context, icon: Icons.shopping_bag_outlined, title: 'Expense', subtitle: 'Record money spent', tint: const Color(0xFFC36C55), onTap: () => _open(context, const ExpenseScreen()))),
+                SizedBox(width: width, child: _primaryAction(context, icon: Icons.account_balance_wallet_outlined, title: 'Income', subtitle: 'Record money received', tint: const Color(0xFF368B69), onTap: () => _open(context, const IncomeScreen()))),
+                SizedBox(width: width, child: _primaryAction(context, icon: Icons.event_repeat_rounded, title: 'Recurring bill', subtitle: 'Rent and subscriptions', tint: const Color(0xFFB48132), onTap: () => _open(context, const RecurringBillsScreen()))),
+                SizedBox(width: width, child: _primaryAction(context, icon: Icons.people_alt_outlined, title: 'Shared expense', subtitle: 'Split with people', tint: const Color(0xFF6E75B7), onTap: () => _open(context, const PeopleSplitsScreen()))),
+              ],
+            );
+          }),
+          _heading(context, 'Quick setup', 'Add these while you are already here'),
+          _action(context, icon: Icons.credit_card_outlined, title: 'Payment method', subtitle: 'Add cash, UPI, bank account or card', onTap: () => _open(context, const PaymentMethodsScreen())),
+          _action(context, icon: Icons.person_add_alt_1_rounded, title: 'Add a person', subtitle: 'Create someone to split expenses with', onTap: () => _open(context, const PeopleSplitsScreen())),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(18)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.lightbulb_outline_rounded, color: teal),
+                const SizedBox(width: 12),
+                Expanded(child: Text('Tip: You can add a payment method directly from the expense form too. You won’t lose what you’ve entered.', style: Theme.of(context).textTheme.bodySmall)),
+              ],
+            ),
+          ),
         ],
       ),
     );
