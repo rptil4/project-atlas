@@ -128,7 +128,7 @@ public class GroupService {
 
         Group group = getGroup(groupId);
 
-        Person person = personRepository.findById(personId)
+        Person person = personRepository.findByIdAndOwnerEmail(personId, CurrentAccount.email())
                 .orElseThrow(() ->
                         new RuntimeException("Person not found"));
 
