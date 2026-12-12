@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../money/people_splits_screen.dart';
 import '../expenses/add_expense_screen.dart';
+import '../income/income_screen.dart';
 import '../budget/category_budget_screen.dart';
 import '../../core/services/financial_service.dart';
 import '../budget/budget_screen.dart';
