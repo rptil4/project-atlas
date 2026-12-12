@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "debts")
-public class Debt {
+public class Debt extends OwnedEntity {
 
     public enum Direction {
         THEY_OWE_ME,

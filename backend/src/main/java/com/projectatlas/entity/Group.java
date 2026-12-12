@@ -7,7 +7,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "groups")
-public class Group {
+public class Group extends OwnedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

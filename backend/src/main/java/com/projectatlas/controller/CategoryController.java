@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.Category;
 import com.projectatlas.repository.CategoryRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class CategoryController {
 
     @GetMapping
     public List<Category> getCategories() {
-        return categoryRepository.findAllByOrderByNameAsc();
+        return categoryRepository.findAllByOwnerEmailOrSystemTrueOrderByNameAsc(CurrentAccount.email());
     }
 
     @PostMapping
@@ -35,7 +36,7 @@ public class CategoryController {
                     .body("Category name is required");
         }
 
-        if (categoryRepository.existsByNameIgnoreCase(name)) {
+        if ((categoryRepository.existsByNameIgnoreCaseAndSystemTrue(name) || categoryRepository.existsByNameIgnoreCaseAndOwnerEmail(name, CurrentAccount.email()))) {
             return ResponseEntity.badRequest()
                     .body("Category already exists");
         }
@@ -52,7 +53,7 @@ public class CategoryController {
             @PathVariable Long id,
             @RequestBody Category request) {
 
-        return categoryRepository.findById(id)
+        return categoryRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .map(existing -> {
 
                     if (existing.isSystem()) {
@@ -84,7 +85,7 @@ public class CategoryController {
     public ResponseEntity<?> deleteCategory(
             @PathVariable Long id) {
 
-        return categoryRepository.findById(id)
+        return categoryRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .map(category -> {
 
                     if (category.isSystem()) {

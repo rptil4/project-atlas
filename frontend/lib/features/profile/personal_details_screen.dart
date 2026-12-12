@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/services/auth_service.dart';
+import '../../core/services/auth_state.dart';
 
 class PersonalDetailsScreen extends StatefulWidget {
   const PersonalDetailsScreen({super.key});
@@ -39,6 +41,24 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       _dateOfBirth = prefs.getString('profile_dob');
       _loading = false;
     });
+  }
+
+  Future<void> _signOut() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out of Atlas?'),
+        content: const Text('Your account data will remain safely stored online.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sign out')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await AuthService().logout();
+    AtlasAuthState.authenticated.value = false;
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   Future<void> _selectDate() async {
@@ -269,6 +289,17 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               ),
 
               const SizedBox(height: 30),
+
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                onPressed: _signOut,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Sign out'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                  minimumSize: const Size.fromHeight(50),
+                ),
+              ),
 
               SizedBox(
                 height: 54,

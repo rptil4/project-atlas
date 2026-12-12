@@ -14,6 +14,7 @@ class _RecurringBillsScreenState extends State<RecurringBillsScreen> {
 
   List<Map<String, dynamic>> _bills = [];
   bool _isLoading = true;
+  bool _openingBillDialog = false;
 
   static const List<String> _defaultCategories = [
     'Bills',
@@ -53,11 +54,16 @@ class _RecurringBillsScreenState extends State<RecurringBillsScreen> {
   }
 
   Future<void> _addBill() async {
+    if (_openingBillDialog) return;
+    setState(() => _openingBillDialog = true);
+
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => const _RecurringBillDialog(),
     );
 
+    if (!mounted) return;
+    setState(() => _openingBillDialog = false);
     if (result == null) return;
 
     try {
@@ -192,7 +198,7 @@ class _RecurringBillsScreenState extends State<RecurringBillsScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addBill,
+        onPressed: _openingBillDialog ? null : _addBill,
         icon: const Icon(Icons.add),
         label: const Text('Add bill'),
       ),

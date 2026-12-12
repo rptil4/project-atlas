@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'api_client.dart';
 
 class FinancialService {
-  static const String _baseUrl = 'http://localhost:8080/api/v1';
+  static const String _baseUrl = ApiClient.baseUrl;
 
   Future<List<Map<String, dynamic>>> getExpenses() async {
-    final response = await http.get(Uri.parse('$_baseUrl/expenses'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/expenses'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load expenses: ${response.statusCode}');
@@ -22,7 +22,7 @@ class FinancialService {
     required String source,
     String? note,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/incomes'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'amount': amount, 'source': source, 'note': note}),
@@ -36,7 +36,7 @@ class FinancialService {
   }
 
   Future<List<Map<String, dynamic>>> getIncomes() async {
-    final response = await http.get(Uri.parse('$_baseUrl/incomes'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/incomes'));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as List;
@@ -48,7 +48,7 @@ class FinancialService {
   }
 
   Future<void> deleteIncome(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/incomes/$id'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/incomes/$id'));
 
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Failed to delete income: ${response.statusCode}');
@@ -59,7 +59,7 @@ class FinancialService {
     required double amount,
     required String month,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/budgets'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'amount': amount, 'month': month}),
@@ -73,7 +73,7 @@ class FinancialService {
   }
 
   Future<Map<String, dynamic>?> getBudget(String month) async {
-    final response = await http.get(Uri.parse('$_baseUrl/budgets/$month'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/budgets/$month'));
 
     if (response.statusCode == 200) {
       if (response.body == 'null' || response.body.isEmpty) {
@@ -87,7 +87,7 @@ class FinancialService {
   }
 
   Future<List<Map<String, dynamic>>> getCategoryBudgets(String month) async {
-    final response = await http.get(
+    final response = await ApiClient.get(
       Uri.parse('$_baseUrl/category-budgets?month=$month'),
     );
 
@@ -103,7 +103,7 @@ class FinancialService {
   }
 
   Future<List<Map<String, dynamic>>> getCategories() async {
-    final response = await http.get(Uri.parse('$_baseUrl/categories'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/categories'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load categories: ${response.statusCode}');
@@ -115,7 +115,7 @@ class FinancialService {
   }
 
   Future<Map<String, dynamic>> createCategory({required String name}) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/categories'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name, 'system': false}),
@@ -132,7 +132,7 @@ class FinancialService {
     required int id,
     required String name,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/categories/$id'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name}),
@@ -146,7 +146,7 @@ class FinancialService {
   }
 
   Future<void> deleteCategory(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/categories/$id'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/categories/$id'));
 
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Failed to delete category: ${response.body}');
@@ -158,7 +158,7 @@ class FinancialService {
     required double amount,
     required String month,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/category-budgets'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -181,7 +181,7 @@ class FinancialService {
     required int paymentMethodId,
     String? note,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/expenses'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -206,7 +206,7 @@ class FinancialService {
     required int paymentMethodId,
     String? note,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/expenses/$id'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -225,7 +225,7 @@ class FinancialService {
   }
 
   Future<void> deleteExpense(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/expenses/$id'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/expenses/$id'));
 
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Failed to delete expense: ${response.statusCode}');
@@ -233,7 +233,7 @@ class FinancialService {
   }
 
   Future<List<Map<String, dynamic>>> getRecurringBills() async {
-    final response = await http.get(Uri.parse('$_baseUrl/recurring-bills'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/recurring-bills'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load recurring bills: ${response.statusCode}');
@@ -251,7 +251,7 @@ class FinancialService {
     required int dueDay,
     required String frequency,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/recurring-bills'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -279,7 +279,7 @@ class FinancialService {
     required int dueDay,
     required String frequency,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/recurring-bills/$id'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -300,7 +300,7 @@ class FinancialService {
   }
 
   Future<void> deleteRecurringBill(int id) async {
-    final response = await http.delete(
+    final response = await ApiClient.delete(
       Uri.parse('$_baseUrl/recurring-bills/$id'),
     );
 
@@ -312,7 +312,7 @@ class FinancialService {
   }
 
   Future<List<Map<String, dynamic>>> getPaymentMethods() async {
-    final response = await http.get(Uri.parse('$_baseUrl/payment-methods'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/payment-methods'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load payment methods: ${response.statusCode}');
@@ -327,7 +327,7 @@ class FinancialService {
     required String name,
     required String type,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/payment-methods'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name, 'type': type}),
@@ -345,7 +345,7 @@ class FinancialService {
     required String name,
     required String type,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/payment-methods/$id'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name, 'type': type}),
@@ -359,7 +359,7 @@ class FinancialService {
   }
 
   Future<void> deletePaymentMethod(int id) async {
-    final response = await http.delete(
+    final response = await ApiClient.delete(
       Uri.parse('$_baseUrl/payment-methods/$id'),
     );
 
@@ -372,7 +372,7 @@ class FinancialService {
   // ==================== PEOPLE ====================
 
   Future<List<dynamic>> getPeople() async {
-    final response = await http.get(Uri.parse('$_baseUrl/people'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/people'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load people');
@@ -387,7 +387,7 @@ class FinancialService {
     String? email,
     String? notes,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/people'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -412,7 +412,7 @@ class FinancialService {
     String? email,
     String? notes,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/people/$id'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -431,7 +431,7 @@ class FinancialService {
   }
 
   Future<void> deletePerson(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/people/$id'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/people/$id'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to delete person');
@@ -441,7 +441,7 @@ class FinancialService {
   // ==================== DEBTS ====================
 
   Future<List<dynamic>> getDebts() async {
-    final response = await http.get(Uri.parse('$_baseUrl/debts'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/debts'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load debts');
@@ -457,7 +457,7 @@ class FinancialService {
     required String date,
     String? note,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/debts'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -477,7 +477,7 @@ class FinancialService {
   }
 
   Future<Map<String, dynamic>> settleDebt(int id) async {
-    final response = await http.put(Uri.parse('$_baseUrl/debts/$id/settle'));
+    final response = await ApiClient.put(Uri.parse('$_baseUrl/debts/$id/settle'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to settle debt');
@@ -487,7 +487,7 @@ class FinancialService {
   }
 
   Future<void> deleteDebt(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/debts/$id'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/debts/$id'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to delete debt');
@@ -496,7 +496,7 @@ class FinancialService {
   // ==================== GROUPS ====================
 
   Future<List<dynamic>> getGroups() async {
-    final response = await http.get(Uri.parse('$_baseUrl/groups'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/groups'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load groups');
@@ -506,7 +506,7 @@ class FinancialService {
   }
 
   Future<Map<String, dynamic>> getGroup(int groupId) async {
-    final response = await http.get(Uri.parse('$_baseUrl/groups/$groupId'));
+    final response = await ApiClient.get(Uri.parse('$_baseUrl/groups/$groupId'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to load group');
@@ -519,7 +519,7 @@ class FinancialService {
     required String name,
     List<int> memberIds = const [],
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/groups'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name, 'memberIds': memberIds}),
@@ -536,7 +536,7 @@ class FinancialService {
     required int groupId,
     required String name,
   }) async {
-    final response = await http.put(
+    final response = await ApiClient.put(
       Uri.parse('$_baseUrl/groups/$groupId'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'name': name}),
@@ -550,7 +550,7 @@ class FinancialService {
   }
 
   Future<void> deleteGroup(int groupId) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/groups/$groupId'));
+    final response = await ApiClient.delete(Uri.parse('$_baseUrl/groups/$groupId'));
 
     if (response.statusCode != 200) {
       throw Exception('Failed to delete group');
@@ -563,7 +563,7 @@ class FinancialService {
     required int groupId,
     required int personId,
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/groups/$groupId/members/$personId'),
     );
 
@@ -578,7 +578,7 @@ class FinancialService {
     required int groupId,
     required int personId,
   }) async {
-    final response = await http.delete(
+    final response = await ApiClient.delete(
       Uri.parse('$_baseUrl/groups/$groupId/members/$personId'),
     );
 
@@ -592,7 +592,7 @@ class FinancialService {
   // ==================== GROUP EXPENSES ====================
 
   Future<List<dynamic>> getGroupExpenses(int groupId) async {
-    final response = await http.get(
+    final response = await ApiClient.get(
       Uri.parse('$_baseUrl/groups/$groupId/expenses'),
     );
 
@@ -621,7 +621,7 @@ class FinancialService {
     // null personId = You.
     List<Map<String, dynamic>> shares = const [],
   }) async {
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse('$_baseUrl/groups/$groupId/expenses'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -642,7 +642,7 @@ class FinancialService {
   }
 
   Future<Map<String, dynamic>> getGroupBalances(int groupId) async {
-    final response = await http.get(
+    final response = await ApiClient.get(
       Uri.parse('$_baseUrl/groups/$groupId/expenses/balances'),
     );
 

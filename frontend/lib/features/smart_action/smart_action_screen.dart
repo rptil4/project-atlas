@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
 import '../../core/services/expense_service.dart';
+import '../budget/recurring_bills_screen.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -71,8 +72,13 @@ class SmartActionScreen extends StatelessWidget {
                 icon: Icons.receipt_long_outlined,
                 title: 'Bill',
                 subtitle: 'Add an upcoming bill',
-                onTap: () {
-                  // We'll connect this to recurring bills.
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const RecurringBillsScreen(),
+                    ),
+                  );
                 },
               ),
 

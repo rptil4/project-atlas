@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.Person;
 import com.projectatlas.repository.PersonRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +21,7 @@ public class PersonController {
 
     @GetMapping
     public List<Person> getPeople() {
-        return personRepository.findAll();
+        return personRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @PostMapping
@@ -34,7 +35,7 @@ public class PersonController {
             @PathVariable Long id,
             @RequestBody Person request) {
 
-        Person person = personRepository.findById(id)
+        Person person = personRepository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .orElseThrow(() -> new RuntimeException("Person not found"));
 
         person.setName(request.getName());
@@ -47,6 +48,6 @@ public class PersonController {
 
     @DeleteMapping("/{id}")
     public void deletePerson(@PathVariable Long id) {
-        personRepository.deleteById(id);
+        personRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(personRepository::delete);
     }
 }

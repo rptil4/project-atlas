@@ -70,6 +70,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
+        bool saving = false;
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
@@ -112,11 +113,33 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   child: const Text('Cancel'),
                 ),
                 FilledButton(
-                  onPressed: () async {
+                  onPressed: saving ? null : () async {
                     final name = nameController.text.trim();
 
                     if (name.isEmpty) return;
 
+                    final duplicate = _methods.any((existing) {
+                      final sameRecord = method != null &&
+                          (existing['id'] as num?)?.toInt() ==
+                              (method['id'] as num?)?.toInt();
+                      if (sameRecord) return false;
+                      return (existing['name'] ?? '')
+                                  .toString()
+                                  .trim()
+                                  .toLowerCase() ==
+                              name.toLowerCase() &&
+                          (existing['type'] ?? '').toString() == selectedType;
+                    });
+                    if (duplicate) {
+                      ScaffoldMessenger.of(dialogContext).showSnackBar(
+                        const SnackBar(
+                          content: Text('This payment method already exists.'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    setDialogState(() => saving = true);
                     try {
                       if (method == null) {
                         await _financialService.createPaymentMethod(
@@ -136,6 +159,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                       Navigator.pop(dialogContext, true);
                     } catch (e) {
                       if (!dialogContext.mounted) return;
+                      setDialogState(() => saving = false);
 
                       ScaffoldMessenger.of(dialogContext).showSnackBar(
                         SnackBar(
@@ -144,7 +168,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                       );
                     }
                   },
-                  child: const Text('Save'),
+                  child: saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save'),
                 ),
               ],
             );

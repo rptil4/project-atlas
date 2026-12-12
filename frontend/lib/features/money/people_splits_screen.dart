@@ -181,7 +181,9 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
+        bool saving = false;
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) => AlertDialog(
           title: Text(isEditing ? 'Edit Person' : 'Add Person'),
           content: SingleChildScrollView(
             child: Column(
@@ -231,7 +233,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () async {
+              onPressed: saving ? null : () async {
                 final name = nameController.text.trim();
 
                 if (name.isEmpty) {
@@ -241,6 +243,44 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   return;
                 }
 
+                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\\s+'), ' ');
+                final normalizedPhone = phoneController.text.replaceAll(RegExp(r'\\D'), '');
+                final normalizedEmail = emailController.text.trim().toLowerCase();
+                final duplicate = _people.cast<Map>().any((existing) {
+                  final sameRecord = isEditing &&
+                      (existing['id'] as num?)?.toInt() ==
+                          (person['id'] as num?)?.toInt();
+                  if (sameRecord) return false;
+
+                  final existingName = (existing['name'] ?? '')
+                      .toString().trim().toLowerCase()
+                      .replaceAll(RegExp(r'\\s+'), ' ');
+                  final existingPhone = (existing['phone'] ?? '')
+                      .toString().replaceAll(RegExp(r'\\D'), '');
+                  final existingEmail = (existing['email'] ?? '')
+                      .toString().trim().toLowerCase();
+
+                  final sameName = normalizedName.isNotEmpty &&
+                      existingName == normalizedName;
+                  final samePhone = normalizedPhone.isNotEmpty &&
+                      existingPhone.isNotEmpty &&
+                      existingPhone == normalizedPhone;
+                  final sameEmail = normalizedEmail.isNotEmpty &&
+                      existingEmail.isNotEmpty &&
+                      existingEmail == normalizedEmail;
+                  return sameName || samePhone || sameEmail;
+                });
+
+                if (duplicate) {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('This person already exists in your list.'),
+                    ),
+                  );
+                  return;
+                }
+
+                setDialogState(() => saving = true);
                 try {
                   if (isEditing) {
                     await _service.updatePerson(
@@ -276,15 +316,19 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                   Navigator.pop(dialogContext, true);
                 } catch (e) {
                   if (!dialogContext.mounted) return;
+                  setDialogState(() => saving = false);
 
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     SnackBar(content: Text('Failed to save person: $e')),
                   );
                 }
               },
-              child: Text(isEditing ? 'Save' : 'Add'),
+              child: saving
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(isEditing ? 'Save' : 'Add'),
             ),
           ],
+          ),
         );
       },
     );

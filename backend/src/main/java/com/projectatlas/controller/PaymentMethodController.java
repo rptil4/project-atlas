@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.PaymentMethod;
 import com.projectatlas.repository.PaymentMethodRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,7 +22,7 @@ public class PaymentMethodController {
 
     @GetMapping
     public List<PaymentMethod> getAll() {
-        return repository.findAll();
+        return repository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @PostMapping
@@ -35,7 +36,7 @@ public class PaymentMethodController {
             @PathVariable Long id,
             @RequestBody PaymentMethod updated) {
 
-        return repository.findById(id)
+        return repository.findByIdAndOwnerEmail(id, CurrentAccount.email())
                 .map(existing -> {
                     existing.setName(updated.getName());
                     existing.setType(updated.getType());
@@ -50,11 +51,11 @@ public class PaymentMethodController {
     public ResponseEntity<Void> delete(
             @PathVariable Long id) {
 
-        if (!repository.existsById(id)) {
+        if (!repository.existsByIdAndOwnerEmail(id, CurrentAccount.email())) {
             return ResponseEntity.notFound().build();
         }
 
-        repository.deleteById(id);
+        repository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(repository::delete);
         return ResponseEntity.noContent().build();
     }
 }

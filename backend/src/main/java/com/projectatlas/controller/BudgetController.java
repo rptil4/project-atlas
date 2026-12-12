@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.Budget;
 import com.projectatlas.repository.BudgetRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,7 +20,7 @@ public class BudgetController {
 
    @PostMapping
 public Budget createBudget(@RequestBody Budget budget) {
-    return budgetRepository.findByMonth(budget.getMonth())
+    return budgetRepository.findByMonthAndOwnerEmail(budget.getMonth(), CurrentAccount.email())
             .map(existing -> {
                 existing.setAmount(budget.getAmount());
                 return budgetRepository.save(existing);
@@ -29,15 +30,15 @@ public Budget createBudget(@RequestBody Budget budget) {
 
     @GetMapping
     public List<Budget> getBudgets() {
-        return budgetRepository.findAll();
+        return budgetRepository.findAllByOwnerEmail(CurrentAccount.email());
     }
 
     @GetMapping("/{month}")
     public Budget getBudget(@PathVariable String month) {
-        return budgetRepository.findByMonth(month).orElse(null);
+        return budgetRepository.findByMonthAndOwnerEmail(month, CurrentAccount.email()).orElse(null);
     }
     @DeleteMapping("/{id}")
 public void deleteBudget(@PathVariable Long id) {
-    budgetRepository.deleteById(id);
+    budgetRepository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(budgetRepository::delete);
 }
 }

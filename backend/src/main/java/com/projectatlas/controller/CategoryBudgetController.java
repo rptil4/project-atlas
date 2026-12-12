@@ -2,6 +2,7 @@ package com.projectatlas.controller;
 
 import com.projectatlas.entity.CategoryBudget;
 import com.projectatlas.repository.CategoryBudgetRepository;
+import com.projectatlas.security.CurrentAccount;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,10 +24,7 @@ public class CategoryBudgetController {
             @RequestBody CategoryBudget budget) {
 
         return repository
-                .findByCategoryAndMonth(
-                        budget.getCategory(),
-                        budget.getMonth()
-                )
+                .findByCategoryAndMonthAndOwnerEmail(budget.getCategory(), budget.getMonth(), CurrentAccount.email())
                 .map(existing -> {
                     existing.setAmount(budget.getAmount());
                     return repository.save(existing);
@@ -38,11 +36,11 @@ public class CategoryBudgetController {
     public List<CategoryBudget> getAll(
             @RequestParam String month) {
 
-        return repository.findByMonth(month);
+        return repository.findByMonthAndOwnerEmail(month, CurrentAccount.email());
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
-        repository.deleteById(id);
+        repository.findByIdAndOwnerEmail(id, CurrentAccount.email()).ifPresent(repository::delete);
     }
 }
