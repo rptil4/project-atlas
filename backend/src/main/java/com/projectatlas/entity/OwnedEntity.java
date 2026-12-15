@@ -17,6 +17,8 @@ public abstract class OwnedEntity {
 
     public String getOwnerEmail() { return ownerEmail; }
 
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
+
     protected boolean isGlobalRecord() { return false; }
 
     @PrePersist
