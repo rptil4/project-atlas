@@ -30,7 +30,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
   static const Color _muted = Color(0xFF718080);
 
   late final String _month;
-  List<String> _categories = [];
+  List<String> _categories = _defaultCategories;
   bool _isLoading = true;
   bool _isSaving = false;
 
@@ -39,6 +39,11 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
     super.initState();
     final now = DateTime.now();
     _month = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    // Render the starter category cards immediately instead of waiting for
+    // both network requests to complete.
+    for (final category in _defaultCategories) {
+      _controllers[category] = TextEditingController();
+    }
     _loadBudgets();
   }
 
@@ -92,7 +97,6 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
     }
     for (final category in categories) {
       _controllers.putIfAbsent(category, TextEditingController.new);
-      _controllers[category]!.clear();
     }
 
     // Match category names case-insensitively and ignore stray whitespace.
@@ -312,9 +316,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : LayoutBuilder(
+      body: LayoutBuilder(
               builder: (context, constraints) {
                 final maxWidth = constraints.maxWidth > 980 ? 900.0 : constraints.maxWidth;
                 final contentWidth = maxWidth - 40;
@@ -327,6 +329,11 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                       children: [
+                        if (_isLoading)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 12),
+                            child: LinearProgressIndicator(minHeight: 2),
+                          ),
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
@@ -424,9 +431,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
                 );
               },
             ),
-      bottomNavigationBar: _isLoading
-          ? null
-          : SafeArea(
+      bottomNavigationBar: SafeArea(
               minimum: const EdgeInsets.fromLTRB(20, 10, 20, 14),
               child: Center(
                 child: ConstrainedBox(
