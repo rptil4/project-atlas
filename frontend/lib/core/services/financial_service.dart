@@ -369,6 +369,23 @@ class FinancialService {
       );
     }
   }
+  String _apiError(String action, int statusCode, String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) {
+        for (final key in ['detail', 'message', 'error', 'title']) {
+          final value = decoded[key];
+          if (value is String && value.trim().isNotEmpty) {
+            return 'Could not $action (HTTP $statusCode): ${value.trim()}';
+          }
+        }
+      }
+    } catch (_) {
+      // Keep a safe status-based message for non-JSON responses.
+    }
+    return 'Could not $action (HTTP $statusCode). Please try again.';
+  }
+
   // ==================== PEOPLE ====================
 
   Future<List<dynamic>> getPeople() async {
@@ -398,11 +415,11 @@ class FinancialService {
       }),
     );
 
-    if (response.statusCode != 201) {
-      throw Exception('Failed to create person');
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception(_apiError('create person', response.statusCode, response.body));
     }
 
-    return jsonDecode(response.body);
+    return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
 
   Future<Map<String, dynamic>> updatePerson({
@@ -424,10 +441,10 @@ class FinancialService {
     );
 
     if (response.statusCode != 200) {
-      throw Exception('Failed to update person');
+      throw Exception(_apiError('update person', response.statusCode, response.body));
     }
 
-    return jsonDecode(response.body);
+    return Map<String, dynamic>.from(jsonDecode(response.body) as Map);
   }
 
   Future<void> deletePerson(int id) async {
