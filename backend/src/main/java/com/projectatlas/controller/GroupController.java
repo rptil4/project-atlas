@@ -3,6 +3,7 @@ package com.projectatlas.controller;
 import com.projectatlas.entity.Group;
 import com.projectatlas.service.GroupService;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/groups")
 @CrossOrigin(origins = "*")
+@Transactional
 public class GroupController {
 
     private final GroupService groupService;
