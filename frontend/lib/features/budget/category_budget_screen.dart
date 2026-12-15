@@ -91,11 +91,23 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
       _controllers[category]!.clear();
     }
 
+    // Match category names case-insensitively and ignore stray whitespace.
+    // Older saved rows may use a different case or contain padded names.
+    final controllerByNormalizedName = <String, TextEditingController>{
+      for (final entry in _controllers.entries)
+        entry.key.trim().toLowerCase(): entry.value,
+    };
     for (final budget in savedBudgets) {
-      final category = budget['category']?.toString();
-      final amount = (budget['amount'] as num?)?.toDouble();
-      if (category != null && amount != null && _controllers.containsKey(category)) {
-        _controllers[category]!.text = amount.toStringAsFixed(
+      final category = budget['category']?.toString().trim().toLowerCase();
+      final rawAmount = budget['amount'];
+      final amount = rawAmount is num
+          ? rawAmount.toDouble()
+          : double.tryParse(rawAmount?.toString() ?? '');
+      final controller = category == null
+          ? null
+          : controllerByNormalizedName[category];
+      if (controller != null && amount != null && amount.isFinite) {
+        controller.text = amount.toStringAsFixed(
           amount == amount.roundToDouble() ? 0 : 2,
         );
       }
