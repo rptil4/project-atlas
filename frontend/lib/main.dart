@@ -649,7 +649,6 @@ class _AiScreenState extends State<_AiScreen> {
   double _expenses = 0;
   String _answer =
       'Woof! I’m Shiru 🐶. Ask me about your income, spending or balance.';
-
   List<Map<String, dynamic>> _expenseData = [];
 
   @override
@@ -658,53 +657,79 @@ class _AiScreenState extends State<_AiScreen> {
     _loadFinancialData();
   }
 
-  Future<void> _loadFinancialData() async {
+  // Read the latest server data on entry and before every finance answer.
+  Future<bool> _loadFinancialData() async {
+    if (mounted) setState(() => _loading = true);
+
     try {
-      final incomes = await _service.getIncomes();
-      final expenses = await _service.getExpenses();
+      final results = await Future.wait<List<Map<String, dynamic>>>([
+        _service.getIncomes(),
+        _service.getExpenses(),
+      ]);
+      final incomes = results[0];
+      final expenses = results[1];
 
       double incomeTotal = 0;
       double expenseTotal = 0;
-
       for (final income in incomes) {
-        incomeTotal += (income['amount'] as num?)?.toDouble() ?? 0;
+        final amount = income['amount'];
+        incomeTotal += amount is num
+            ? amount.toDouble()
+            : double.tryParse(amount?.toString() ?? '') ?? 0;
       }
-
       for (final expense in expenses) {
-        expenseTotal += (expense['amount'] as num?)?.toDouble() ?? 0;
+        final amount = expense['amount'];
+        expenseTotal += amount is num
+            ? amount.toDouble()
+            : double.tryParse(amount?.toString() ?? '') ?? 0;
       }
 
-      if (!mounted) return;
-
+      if (!mounted) return false;
       setState(() {
         _income = incomeTotal;
         _expenses = expenseTotal;
         _expenseData = expenses;
         _loading = false;
       });
-    } catch (e) {
-      if (!mounted) return;
-
+      return true;
+    } catch (_) {
+      if (!mounted) return false;
       setState(() {
         _loading = false;
-        _answer = 'I couldn’t load your financial data right now.';
+        _answer =
+            'I couldn’t refresh your latest financial data. Check your connection and try again.';
       });
+      return false;
     }
   }
 
-  String _money(double value) {
-    return '₹${value.toStringAsFixed(0)}';
-  }
+  String _money(double value) => '₹${value.toStringAsFixed(0)}';
 
-  void _ask(String question) {
+  Future<void> _ask(String question) async {
     final message = question.trim();
-
-    if (message.isEmpty) return;
-
+    if (message.isEmpty || _loading) return;
     final q = message.toLowerCase();
 
-    String response;
+    // Greetings do not need a network round-trip.
+    if (q.contains('hello') || q == 'hi' || q.startsWith('hey')) {
+      setState(() {
+        _answer =
+            'Hey! 🐾 I’m Shiru. Ask me about your spending, income, balance or categories.';
+      });
+      _controller.clear();
+      return;
+    }
+    if (q.contains('thank')) {
+      setState(() => _answer = 'You’re welcome! 😊');
+      _controller.clear();
+      return;
+    }
 
+    // Never answer a finance question from a stale in-memory snapshot.
+    final refreshed = await _loadFinancialData();
+    if (!refreshed || !mounted) return;
+
+    String response;
     if (q.contains('spent') ||
         q.contains('expense') ||
         q.contains('spending')) {
@@ -717,7 +742,6 @@ class _AiScreenState extends State<_AiScreen> {
         q.contains('left') ||
         q.contains('available')) {
       final balance = _income - _expenses;
-
       response =
           'Your recorded balance is ${_money(balance)} '
           '(income minus expenses).';
@@ -725,12 +749,13 @@ class _AiScreenState extends State<_AiScreen> {
         q.contains('category') ||
         q.contains('most')) {
       final Map<String, double> categoryTotals = {};
-
       for (final expense in _expenseData) {
-        final category = expense['category']?.toString() ?? 'Other';
-
-        final amount = (expense['amount'] as num?)?.toDouble() ?? 0;
-
+        final rawCategory = expense['category']?.toString().trim() ?? '';
+        final category = rawCategory.isEmpty ? 'Other' : rawCategory;
+        final rawAmount = expense['amount'];
+        final amount = rawAmount is num
+            ? rawAmount.toDouble()
+            : double.tryParse(rawAmount?.toString() ?? '') ?? 0;
         categoryTotals[category] = (categoryTotals[category] ?? 0) + amount;
       }
 
@@ -739,41 +764,27 @@ class _AiScreenState extends State<_AiScreen> {
       } else {
         final sorted = categoryTotals.entries.toList()
           ..sort((a, b) => b.value.compareTo(a.value));
-
         final top = sorted.first;
-
         response =
             'Your highest spending category is '
             '${top.key} at ${_money(top.value)}.';
       }
-    } else if (q.contains('hello') || q.contains('hi') || q.contains('hey')) {
-      response =
-          'Hey! 🐾 I’m Shiru. Ask me about your spending, '
-          'income, balance or categories.';
-    } else if (q.contains('thank')) {
-      response = 'You’re welcome! 😊';
     } else {
       response =
           'I can help you understand your finances. '
-          'Try asking Shiru about your spending, income, balance, '
+          'Try asking about your spending, income, balance, '
           'or highest spending category.';
     }
 
-    setState(() {
-      _answer = response;
-    });
-
-    // Clear the input after sending.
+    if (!mounted) return;
+    setState(() => _answer = response);
     _controller.clear();
   }
 
   void _sendMessage() {
     final message = _controller.text.trim();
-
-    if (message.isEmpty) return;
-
+    if (message.isEmpty || _loading) return;
     _ask(message);
-
     FocusScope.of(context).unfocus();
   }
 
@@ -797,28 +808,35 @@ class _AiScreenState extends State<_AiScreen> {
                   color: const Color(0xFFE7F5F4),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Center(child: Text('🐶', style: TextStyle(fontSize: 31))),
+                child: const Center(
+                  child: Text('🐶', style: TextStyle(fontSize: 31)),
+                ),
               ),
               const SizedBox(width: 14),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Ask Shiru',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'Your financial assistant',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Ask Shiru',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      'Your financial assistant',
+                      style: TextStyle(color: Colors.grey.shade600),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Refresh financial data',
+                onPressed: _loading ? null : _loadFinancialData,
+                icon: const Icon(Icons.refresh_rounded),
               ),
             ],
           ),
-
           const SizedBox(height: 24),
-
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -835,30 +853,25 @@ class _AiScreenState extends State<_AiScreen> {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    _loading ? 'Sniffing out the numbers...' : _answer,
+                    _loading ? 'Checking your latest numbers...' : _answer,
                     style: const TextStyle(fontSize: 16, height: 1.5),
                   ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 20),
-
           Text(
             'Ask Shiru',
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-
           const SizedBox(height: 12),
-
           TextField(
             controller: _controller,
+            enabled: !_loading,
             textInputAction: TextInputAction.send,
-            onSubmitted: (_) {
-              _sendMessage();
-            },
+            onSubmitted: (_) => _sendMessage(),
             decoration: InputDecoration(
               hintText: 'Ask Shiru anything...',
               filled: true,
@@ -868,36 +881,33 @@ class _AiScreenState extends State<_AiScreen> {
                 borderSide: BorderSide.none,
               ),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.send_rounded, color: Color(0xFF167D7F)),
-                onPressed: _sendMessage,
+                icon: const Icon(
+                  Icons.send_rounded,
+                  color: Color(0xFF167D7F),
+                ),
+                onPressed: _loading ? null : _sendMessage,
               ),
             ),
           ),
           const SizedBox(height: 20),
-
           Text(
             'Try asking',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-
           const SizedBox(height: 12),
-
           _AiQuestion(
             text: 'How much have I spent?',
             onTap: () => _ask('How much have I spent?'),
           ),
-
           _AiQuestion(
             text: 'What is my balance?',
             onTap: () => _ask('What is my balance?'),
           ),
-
           _AiQuestion(
             text: 'How much income do I have?',
             onTap: () => _ask('How much income do I have?'),
           ),
-
           _AiQuestion(
             text: 'Where am I spending the most?',
             onTap: () => _ask('Where am I spending the most?'),
