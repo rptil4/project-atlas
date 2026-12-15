@@ -46,7 +46,8 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen> {
       MaterialPageRoute(builder: (_) => const AddExpenseScreen()),
     );
 
-    if (result == true && mounted) {
+    // AddExpenseScreen returns the created expense map, not `true`.
+    if (result != null && mounted) {
       await _loadExpenses();
     }
   }

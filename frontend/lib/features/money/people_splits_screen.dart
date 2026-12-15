@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/financial_service.dart';
 import 'groups_screen.dart';
@@ -257,40 +258,66 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                 final phoneInput = phoneController.text.trim();
                 final phoneDigits = phoneInput.replaceAll(RegExp(r'\D'), '');
                 if (phoneInput.isNotEmpty &&
-                    !(phoneDigits.length == 10 ||
-                      (phoneDigits.length == 12 && phoneDigits.startsWith('91')))) {
+                    !RegExp(r'^(?:[6-9]\d{9}|91[6-9]\d{9})$').hasMatch(phoneDigits)) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(content: Text('Enter a valid 10-digit mobile number (or +91 followed by 10 digits).')),
                   );
                   return;
                 }
 
-                final normalizedName = name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-                final normalizedPhone = phoneController.text.replaceAll(RegExp(r'\D'), '');
+                final prefs = await SharedPreferences.getInstance();
+                final normalizedPhone = phoneDigits.length == 12 &&
+                        phoneDigits.startsWith('91')
+                    ? phoneDigits.substring(2)
+                    : phoneDigits;
                 final normalizedEmail = emailController.text.trim().toLowerCase();
+                final rawOwnerPhone = (prefs.getString('profile_phone') ?? '')
+                    .replaceAll(RegExp(r'\D'), '');
+                final ownerPhone = rawOwnerPhone.length == 12 &&
+                        rawOwnerPhone.startsWith('91')
+                    ? rawOwnerPhone.substring(2)
+                    : rawOwnerPhone;
+                final ownerEmail = (prefs.getString('account_email') ??
+                        prefs.getString('profile_email') ??
+                        '')
+                    .trim()
+                    .toLowerCase();
+
+                // The account owner can also be entered as a participant in a
+                // split. Their own contact details are valid and must not be
+                // rejected as a duplicate of the signed-in account.
+                final isOwnerPhone = normalizedPhone.isNotEmpty &&
+                    ownerPhone.isNotEmpty &&
+                    normalizedPhone == ownerPhone;
+                final isOwnerEmail = normalizedEmail.isNotEmpty &&
+                    ownerEmail.isNotEmpty &&
+                    normalizedEmail == ownerEmail;
+                final isOwnerContact = isOwnerPhone || isOwnerEmail;
+
                 final duplicate = _people.cast<Map>().any((existing) {
                   final sameRecord = isEditing &&
                       (existing['id'] as num?)?.toInt() ==
                           (person['id'] as num?)?.toInt();
                   if (sameRecord) return false;
 
-                  final existingName = (existing['name'] ?? '')
-                      .toString().trim().toLowerCase()
-                      .replaceAll(RegExp(r'\s+'), ' ');
-                  final existingPhone = (existing['phone'] ?? '')
+                  final existingPhoneDigits = (existing['phone'] ?? '')
                       .toString().replaceAll(RegExp(r'\D'), '');
+                  final existingPhone = existingPhoneDigits.length == 12 &&
+                          existingPhoneDigits.startsWith('91')
+                      ? existingPhoneDigits.substring(2)
+                      : existingPhoneDigits;
                   final existingEmail = (existing['email'] ?? '')
                       .toString().trim().toLowerCase();
 
-                  final sameName = normalizedName.isNotEmpty &&
-                      existingName == normalizedName;
-                  final samePhone = normalizedPhone.isNotEmpty &&
+                  final samePhone = !isOwnerContact &&
+                      normalizedPhone.isNotEmpty &&
                       existingPhone.isNotEmpty &&
                       existingPhone == normalizedPhone;
-                  final sameEmail = normalizedEmail.isNotEmpty &&
+                  final sameEmail = !isOwnerContact &&
+                      normalizedEmail.isNotEmpty &&
                       existingEmail.isNotEmpty &&
                       existingEmail == normalizedEmail;
-                  return sameName || samePhone || sameEmail;
+                  return samePhone || sameEmail;
                 });
 
                 if (duplicate) {
@@ -363,8 +390,8 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
     emailController.dispose();
     notesController.dispose();
 
-    if (result == true) {
-      _loadData();
+    if (result == true && mounted) {
+      await _loadData();
     }
   }
 
