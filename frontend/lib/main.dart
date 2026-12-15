@@ -411,14 +411,34 @@ class AtlasShell extends StatefulWidget {
 
 class _AtlasShellState extends State<AtlasShell> {
   int _currentIndex = 0;
-  final List<Widget> _screens = const [HomeScreen(), _MoneyScreen(), SmartActionScreen(), _AiScreen(), PeopleSplitsScreen()];
+  int _homeRefreshKey = 0;
+  int _sharedRefreshKey = 0;
+
+  void _selectTab(int index) {
+    setState(() {
+      _currentIndex = index;
+      // Recreate data-backed tabs when revisited so they pick up changes made
+      // in another tab or in a pushed screen.
+      if (index == 0) _homeRefreshKey++;
+      if (index == 4) _sharedRefreshKey++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: IndexedStack(index: _currentIndex, children: _screens),
+    body: IndexedStack(
+      index: _currentIndex,
+      children: [
+        HomeScreen(key: ValueKey('home-$_homeRefreshKey')),
+        const _MoneyScreen(),
+        const SmartActionScreen(),
+        const _AiScreen(),
+        PeopleSplitsScreen(key: ValueKey('shared-$_sharedRefreshKey')),
+      ],
+    ),
     bottomNavigationBar: NavigationBar(
       selectedIndex: _currentIndex,
-      onDestinationSelected: (index) => setState(() => _currentIndex = index),
+      onDestinationSelected: _selectTab,
       destinations: const [
         NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
         NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet_rounded), label: 'Money'),
