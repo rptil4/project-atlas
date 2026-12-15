@@ -53,14 +53,18 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
     String? loadMessage;
 
     try {
-      serverCategories = await _financialService.getCategories();
+      serverCategories = await _financialService
+          .getCategories()
+          .timeout(const Duration(seconds: 12));
     } catch (e) {
       loadMessage = 'Could not refresh your categories. Showing starter categories.';
       debugPrint('CATEGORY LIST LOAD ERROR: $e');
     }
 
     try {
-      savedBudgets = await _financialService.getCategoryBudgets(_month);
+      savedBudgets = await _financialService
+          .getCategoryBudgets(_month)
+          .timeout(const Duration(seconds: 12));
     } catch (e) {
       loadMessage ??= 'Could not load saved limits. You can still enter new amounts.';
       debugPrint('CATEGORY BUDGET LOAD ERROR: $e');
