@@ -69,10 +69,14 @@ class AuthService {
     }
 
     await ApiClient.saveToken(token);
-    final prefs = await SharedPreferences.getInstance();
-    final accountEmail = data['email']?.toString() ?? payload['email']?.toString() ?? '';
-    if (accountEmail.isNotEmpty) {
-      await prefs.setString('account_email', accountEmail.trim().toLowerCase());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final accountEmail = data['email']?.toString() ?? payload['email']?.toString() ?? '';
+      if (accountEmail.isNotEmpty) {
+        await prefs.setString('account_email', accountEmail.trim().toLowerCase());
+      }
+    } catch (_) {
+      // A local profile-preference failure must never invalidate a successful login.
     }
     return data;
   }
