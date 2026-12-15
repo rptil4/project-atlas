@@ -266,10 +266,17 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                 }
 
                 final prefs = await SharedPreferences.getInstance();
-                final normalizedPhone = phoneDigits;
+                final normalizedPhone = phoneDigits.length == 12 &&
+                        phoneDigits.startsWith('91')
+                    ? phoneDigits.substring(2)
+                    : phoneDigits;
                 final normalizedEmail = emailController.text.trim().toLowerCase();
-                final ownerPhone = (prefs.getString('profile_phone') ?? '')
+                final rawOwnerPhone = (prefs.getString('profile_phone') ?? '')
                     .replaceAll(RegExp(r'\D'), '');
+                final ownerPhone = rawOwnerPhone.length == 12 &&
+                        rawOwnerPhone.startsWith('91')
+                    ? rawOwnerPhone.substring(2)
+                    : rawOwnerPhone;
                 final ownerEmail = (prefs.getString('account_email') ??
                         prefs.getString('profile_email') ??
                         '')
