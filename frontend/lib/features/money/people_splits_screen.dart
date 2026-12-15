@@ -292,6 +292,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                 final isOwnerEmail = normalizedEmail.isNotEmpty &&
                     ownerEmail.isNotEmpty &&
                     normalizedEmail == ownerEmail;
+                final isOwnerContact = isOwnerPhone || isOwnerEmail;
 
                 final duplicate = _people.cast<Map>().any((existing) {
                   final sameRecord = isEditing &&
@@ -299,16 +300,20 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                           (person['id'] as num?)?.toInt();
                   if (sameRecord) return false;
 
-                  final existingPhone = (existing['phone'] ?? '')
+                  final existingPhoneDigits = (existing['phone'] ?? '')
                       .toString().replaceAll(RegExp(r'\D'), '');
+                  final existingPhone = existingPhoneDigits.length == 12 &&
+                          existingPhoneDigits.startsWith('91')
+                      ? existingPhoneDigits.substring(2)
+                      : existingPhoneDigits;
                   final existingEmail = (existing['email'] ?? '')
                       .toString().trim().toLowerCase();
 
-                  final samePhone = !isOwnerPhone &&
+                  final samePhone = !isOwnerContact &&
                       normalizedPhone.isNotEmpty &&
                       existingPhone.isNotEmpty &&
                       existingPhone == normalizedPhone;
-                  final sameEmail = !isOwnerEmail &&
+                  final sameEmail = !isOwnerContact &&
                       normalizedEmail.isNotEmpty &&
                       existingEmail.isNotEmpty &&
                       existingEmail == normalizedEmail;
