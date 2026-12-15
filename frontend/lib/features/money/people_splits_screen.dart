@@ -258,7 +258,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                 final phoneInput = phoneController.text.trim();
                 final phoneDigits = phoneInput.replaceAll(RegExp(r'\D'), '');
                 if (phoneInput.isNotEmpty &&
-                    !RegExp(r'^(?:[6-9]\\d{9}|91[6-9]\\d{9})
+                    !RegExp(r'^(?:[6-9]\d{9}|91[6-9]\d{9})$').hasMatch(phoneDigits)) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(content: Text('Enter a valid 10-digit mobile number (or +91 followed by 10 digits).')),
                   );
