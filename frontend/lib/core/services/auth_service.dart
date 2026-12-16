@@ -46,10 +46,10 @@ class AuthService {
 
     if (response.statusCode != 200 && response.statusCode != 201) {
       final message = _readServerMessage(response.body);
-      if (response.statusCode == 401 && path.endsWith('/login')) {
-        throw Exception('Email or password is incorrect. Check both and try again.');
+      if ((response.statusCode == 401 || response.statusCode == 403) && path.endsWith('/login')) {
+        throw Exception('Email or password is incorrect, or this account is not allowed to sign in. Check your details and try again.');
       }
-      if (response.statusCode == 409 && path.endsWith('/register')) {
+      if ((response.statusCode == 409 || response.statusCode == 403) && path.endsWith('/register')) {
         throw Exception('An account with this email already exists. Sign in instead.');
       }
       if (response.statusCode >= 500) {
