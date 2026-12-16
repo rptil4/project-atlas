@@ -126,6 +126,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
               actions: [
                 TextButton(
                   onPressed: () {
+                    FocusScope.of(dialogContext).unfocus();
                     Navigator.pop(dialogContext, false);
                   },
                   child: const Text('Cancel'),
@@ -171,6 +172,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
                       if (!dialogContext.mounted) return;
 
+                      // Release the TextField focus before its route is removed.
+                      FocusScope.of(dialogContext).unfocus();
                       Navigator.pop(dialogContext, true);
                     } catch (e) {
                       if (!dialogContext.mounted) return;
@@ -190,6 +193,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
       },
     );
 
+    // EditableText may still receive a final focus/composing callback
+    // during the dialog's reverse transition. Dispose only after that frame.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await WidgetsBinding.instance.endOfFrame;
     nameController.dispose();
 
     if (result == true && mounted) {
