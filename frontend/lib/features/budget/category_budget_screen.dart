@@ -272,7 +272,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
                   ),
                   const SizedBox(height: 7),
                   SizedBox(
-                    height: 43,
+                    height: 52,
                     child: TextField(
                       controller: controller,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -320,8 +320,11 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
               builder: (context, constraints) {
                 final maxWidth = constraints.maxWidth > 980 ? 900.0 : constraints.maxWidth;
                 final contentWidth = maxWidth - 40;
-                final twoColumns = contentWidth >= 660;
-                final cardWidth = twoColumns ? (contentWidth - 14) / 2 : contentWidth;
+                // Keep category cards in a predictable single-column layout.
+                // This avoids Wrap measuring fixed-width editable cards in a
+                // scrollable viewport, which can leave the form unpainted on
+                // some device constraints.
+                final cardWidth = contentWidth;
 
                 return Center(
                   child: SizedBox(
@@ -403,11 +406,15 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
                         if (_categories.isEmpty)
                           const Text('No categories available yet.')
                         else
-                          Wrap(
-                            spacing: 14,
-                            runSpacing: 12,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: _categories
-                                .map((category) => _budgetCard(category, cardWidth))
+                                .map(
+                                  (category) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _budgetCard(category, cardWidth),
+                                  ),
+                                )
                                 .toList(),
                           ),
                         const SizedBox(height: 18),
