@@ -316,162 +316,136 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: LayoutBuilder(
-              builder: (context, constraints) {
-                final maxWidth = constraints.maxWidth > 980 ? 900.0 : constraints.maxWidth;
-                final contentWidth = maxWidth - 40;
-                // Keep category cards in a predictable single-column layout.
-                // This avoids Wrap measuring fixed-width editable cards in a
-                // scrollable viewport, which can leave the form unpainted on
-                // some device constraints.
-                final cardWidth = contentWidth;
-
-                return Center(
-                  child: SizedBox(
-                    width: maxWidth,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                      children: [
-                        if (_isLoading)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 12),
-                            child: LinearProgressIndicator(minHeight: 2),
-                          ),
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFE2F3F0), Color(0xFFF0F8F6)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(22),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _monthLabel,
-                                style: const TextStyle(
-                                  color: _ink,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 7),
-                              const Text(
-                                'Give your spending a plan. Add a monthly limit only to the categories you want to track.',
-                                style: TextStyle(color: _muted, height: 1.4),
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  const Icon(Icons.lightbulb_outline_rounded, size: 17, color: _teal),
-                                  const SizedBox(width: 7),
-                                  Expanded(
-                                    child: Text(
-                                      'Leave a category blank if you don’t need a limit.',
-                                      style: TextStyle(
-                                        color: _teal.withValues(alpha: .95),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        Row(
-                          children: [
-                            const Expanded(
-                              child: Text(
-                                'Your spending categories',
-                                style: TextStyle(
-                                  color: _ink,
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              '${_categories.length} categories',
-                              style: const TextStyle(color: _muted, fontSize: 12),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        if (_categories.isEmpty)
-                          const Text('No categories available yet.')
-                        else
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: _categories
-                                .map(
-                                  (category) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: _budgetCard(category, cardWidth),
-                                  ),
-                                )
-                                .toList(),
-                          ),
-                        const SizedBox(height: 18),
-                        OutlinedButton.icon(
-                          onPressed: _openCategories,
-                          icon: const Icon(Icons.add_rounded),
-                          label: const Text('Add or edit categories'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _teal,
-                            side: const BorderSide(color: Color(0xFFB9D9D5)),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          children: [
+            if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFE2F3F0), Color(0xFFF0F8F6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _monthLabel,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                );
-              },
-            ),
-      bottomNavigationBar: SafeArea(
-              minimum: const EdgeInsets.fromLTRB(20, 10, 20, 14),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 900),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: FilledButton(
-                      onPressed: _isSaving ? null : _saveBudgets,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _teal,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
+                  const SizedBox(height: 7),
+                  const Text(
+                    'Give your spending a plan. Add a monthly limit only to the categories you want to track.',
+                    style: TextStyle(color: _muted, height: 1.4),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      const Icon(Icons.lightbulb_outline_rounded, size: 17, color: _teal),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          'Leave a category blank if you don’t need a limit.',
+                          style: TextStyle(
+                            color: _teal.withValues(alpha: .95),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Save monthly limits',
-                              style: TextStyle(fontWeight: FontWeight.w700),
-                            ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Your spending categories',
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
+                Text(
+                  '${_categories.length} categories',
+                  style: const TextStyle(color: _muted, fontSize: 12),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_categories.isEmpty)
+              const Text('No categories available yet.')
+            else
+              ..._categories.map(
+                (category) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _budgetCard(category, double.infinity),
+                ),
+              ),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(
+              onPressed: _openCategories,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add or edit categories'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _teal,
+                side: const BorderSide(color: Color(0xFFB9D9D5)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+        child: SizedBox(
+          width: double.infinity,
+          height: 54,
+          child: FilledButton(
+            onPressed: _isSaving ? null : _saveBudgets,
+            style: FilledButton.styleFrom(
+              backgroundColor: _teal,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+            ),
+            child: _isSaving
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text(
+                    'Save monthly limits',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+          ),
+        ),
+      ),
     );
   }
 }
