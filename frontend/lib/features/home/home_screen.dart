@@ -753,7 +753,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Image.asset(
-                    'assets/images/welcome_shiro_garden.webp',
+                    'assets/images/shiru_mascot_master.webp',
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(
                       child: Text('🐶', style: TextStyle(fontSize: 48)),
