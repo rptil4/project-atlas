@@ -20,6 +20,7 @@ class ShiruWelcomeGallery extends StatelessWidget {
         child: ShiruMascot(
           size: sceneHeight,
           fit: BoxFit.contain,
+          mood: ShiruMood.welcoming,
         ),
       ),
     );
