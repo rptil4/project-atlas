@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/services/auth_service.dart';
 import 'core/services/auth_state.dart';
 import 'features/auth/auth_screen.dart';
+import 'features/auth/shiru_mascot.dart';
 
 import 'features/money/people_splits_screen.dart';
 import 'features/profile/personal_details_screen.dart';
@@ -668,7 +669,7 @@ class _AiScreenState extends State<_AiScreen> {
   double _income = 0;
   double _expenses = 0;
   String _answer =
-      'Woof! I’m Shiru 🐶. Ask me about your income, spending or balance.';
+      'Hi, I’m Shiru. Ask me about your income, spending or balance.';
   List<Map<String, dynamic>> _expenseData = [];
 
   @override
@@ -829,7 +830,7 @@ class _AiScreenState extends State<_AiScreen> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Center(
-                  child: Text('🐶', style: TextStyle(fontSize: 31)),
+                  child: ShiruMascot(size: 54, animate: false),
                 ),
               ),
               const SizedBox(width: 14),
@@ -866,9 +867,10 @@ class _AiScreenState extends State<_AiScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const CircleAvatar(
-                  backgroundColor: Color(0xFFE7F5F4),
-                  child: Text('🐶', style: TextStyle(fontSize: 25)),
+                const SizedBox(
+                  width: 42,
+                  height: 42,
+                  child: ShiruMascot(size: 42, animate: false),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
