@@ -1,23 +1,45 @@
 import 'package:flutter/material.dart';
 
-/// The single canonical Shiru character asset used throughout the app.
+/// Contextual emotional state for the one canonical Shiru character.
+enum ShiruMood {
+  welcoming, happy, celebrating, thoughtful, concerned, worried,
+  helpful, attentive, friendly, sleepy,
+}
+
+/// Shared renderer for the approved Shiru puppy.
 ///
-/// Keep the character artwork in one place so every screen displays the
-/// exact same approved white puppy. Do not redraw or substitute the mascot.
+/// Every mood currently uses the approved canonical artwork. Mood-specific
+/// motion and accessibility descriptions are applied here. Expression-specific
+/// artwork must be approved before it is added; never substitute another dog.
 class ShiruMascot extends StatefulWidget {
   const ShiruMascot({
     super.key,
     this.size = 124,
     this.animate = true,
     this.fit = BoxFit.contain,
+    this.mood = ShiruMood.happy,
   });
 
   final double size;
   final bool animate;
   final BoxFit fit;
+  final ShiruMood mood;
 
   static const String assetPath =
       'assets/images/Cheerful White Puppy with Teal S Tag.webp';
+
+  String get moodDescription => switch (mood) {
+        ShiruMood.welcoming => 'welcoming',
+        ShiruMood.happy => 'happy',
+        ShiruMood.celebrating => 'celebrating',
+        ShiruMood.thoughtful => 'thinking',
+        ShiruMood.concerned => 'concerned',
+        ShiruMood.worried => 'worried but encouraging',
+        ShiruMood.helpful => 'helpful',
+        ShiruMood.attentive => 'listening',
+        ShiruMood.friendly => 'friendly',
+        ShiruMood.sleepy => 'sleepy',
+      };
 
   @override
   State<ShiruMascot> createState() => _ShiruMascotState();
@@ -61,7 +83,7 @@ class _ShiruMascotState extends State<ShiruMascot>
       width: widget.size,
       height: widget.size,
       fit: widget.fit,
-      semanticLabel: 'Shiru, the fluffy white puppy mascot',
+      semanticLabel: 'Shiru, the ${widget.moodDescription} fluffy white puppy',
       errorBuilder: (context, error, stackTrace) => Container(
         width: widget.size,
         height: widget.size,
@@ -86,13 +108,28 @@ class _ShiruMascotState extends State<ShiruMascot>
     return AnimatedBuilder(
       animation: _controller,
       child: artwork,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -3.5 * _controller.value),
-        child: Transform.rotate(
-          angle: (_controller.value - .5) * .025,
-          child: child,
-        ),
-      ),
+      builder: (context, child) {
+        final value = _controller.value;
+        final verticalTravel = switch (widget.mood) {
+          ShiruMood.celebrating => 8.0,
+          ShiruMood.worried || ShiruMood.concerned => 1.5,
+          ShiruMood.sleepy => 1.0,
+          _ => 3.5,
+        };
+        final rotation = switch (widget.mood) {
+          ShiruMood.thoughtful || ShiruMood.helpful => .012,
+          ShiruMood.worried || ShiruMood.concerned => .006,
+          ShiruMood.celebrating => .035,
+          _ => .025,
+        };
+        return Transform.translate(
+          offset: Offset(0, -verticalTravel * value),
+          child: Transform.rotate(
+            angle: (value - .5) * rotation,
+            child: child,
+          ),
+        );
+      },
     );
   }
 }
