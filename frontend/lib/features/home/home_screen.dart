@@ -757,6 +757,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     size: compact ? 78 : 96,
                     animate: true,
                     fit: BoxFit.contain,
+                    mood: _budgetAmount <= 0
+                        ? ShiruMood.welcoming
+                        : progress >= 1
+                            ? ShiruMood.worried
+                            : progress >= .8
+                                ? ShiruMood.concerned
+                                : progress < .5
+                                    ? ShiruMood.celebrating
+                                    : ShiruMood.happy,
                   ),
                 ),
                 const SizedBox(height: 7),
