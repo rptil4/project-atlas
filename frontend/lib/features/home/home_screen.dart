@@ -10,6 +10,7 @@ import '../budget/budget_screen.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../expenses/expense_history_screen.dart';
 import '../profile/personal_details_screen.dart';
+import '../profile/profile_avatar.dart';
 import '../auth/shiru_mascot.dart';
 
 //import '../smart_action/smart_action_screen.dart';
@@ -57,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Map<String, dynamic>> _recurringBills = [];
 
   DateTime _selectedMonth = DateTime.now();
-  String _profileEmoji = '🙂';
+  String _profileAvatar = 'woman';
 
   // ---------------------------------------------------------------------------
   // MONTH
@@ -204,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _loadProfileEmoji() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _profileEmoji = prefs.getString('profile_emoji') ?? '🙂');
+    setState(() => _profileAvatar = prefs.getString('profile_avatar') ?? 'woman');
   }
 
   Future<void> _openProfile() async {
@@ -538,7 +539,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 48,
               height: 48,
               child: Center(
-                child: Text(_profileEmoji, style: const TextStyle(fontSize: 25)),
+                child: ProfileAvatar(avatarId: _profileAvatar, size: 46),
               ),
             ),
           ),
