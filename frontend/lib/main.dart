@@ -830,7 +830,11 @@ class _AiScreenState extends State<_AiScreen> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: const Center(
-                  child: ShiruMascot(size: 54, animate: false),
+                  child: ShiruMascot(
+                    size: 54,
+                    animate: false,
+                    mood: ShiruMood.helpful,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -870,7 +874,11 @@ class _AiScreenState extends State<_AiScreen> {
                 const SizedBox(
                   width: 42,
                   height: 42,
-                  child: ShiruMascot(size: 42, animate: false),
+                  child: ShiruMascot(
+                    size: 42,
+                    animate: false,
+                    mood: ShiruMood.thoughtful,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
