@@ -131,7 +131,7 @@ class _ShiruMascotState extends State<ShiruMascot>
           top: widget.size * .04,
           right: widget.size * .03,
           child: Container(
-            width: (widget.size * .22).clamp(25.0, 38.0),
+            width: (widget.size * .22).clamp(25.0, 38.0).toDouble(),
             height: (widget.size * .22).clamp(25.0, 38.0),
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: .96),
