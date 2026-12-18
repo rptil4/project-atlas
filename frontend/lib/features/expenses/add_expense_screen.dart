@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 
 class AddExpenseScreen extends StatefulWidget {
   const AddExpenseScreen({super.key});
@@ -214,6 +215,33 @@ class _AddExpenseScreenState extends State<AddExpenseScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEAF5F2),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Row(
+                      children: [
+                        ShiruMascot(
+                          size: 58,
+                          animate: false,
+                          mood: ShiruMood.attentive,
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'I’m listening. Let’s keep your spending on track.',
+                            style: TextStyle(
+                              color: Color(0xFF176B68),
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   const Text(
                     'How much did you spend?',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
