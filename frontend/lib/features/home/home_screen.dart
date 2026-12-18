@@ -10,6 +10,7 @@ import '../budget/budget_screen.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../expenses/expense_history_screen.dart';
 import '../profile/personal_details_screen.dart';
+import '../auth/shiru_mascot.dart';
 
 //import '../smart_action/smart_action_screen.dart';
 
@@ -752,12 +753,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     border: Border.all(color: Colors.white.withOpacity(.16)),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset(
-                    'assets/images/welcome_shiro_garden.webp',
+                  child: ShiruMascot(
+                    size: compact ? 78 : 96,
+                    animate: true,
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Center(
-                      child: Text('🐶', style: TextStyle(fontSize: 48)),
-                    ),
+                    mood: _budgetAmount <= 0
+                        ? ShiruMood.welcoming
+                        : progress >= 1
+                            ? ShiruMood.worried
+                            : progress >= .8
+                                ? ShiruMood.concerned
+                                : progress < .5
+                                    ? ShiruMood.celebrating
+                                    : ShiruMood.happy,
                   ),
                 ),
                 const SizedBox(height: 7),

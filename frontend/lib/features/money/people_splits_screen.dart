@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 import 'groups_screen.dart';
 
 class PeopleSplitsScreen extends StatefulWidget {
@@ -473,7 +474,12 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(24),
                       children: [
-                        const SizedBox(height: 80),
+                        const SizedBox(height: 44),
+                        const ShiruMascot(
+                          size: 124,
+                          mood: ShiruMood.friendly,
+                        ),
+                        const SizedBox(height: 18),
                         Icon(
                           Icons.people_outline,
                           size: 72,
@@ -503,6 +509,33 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                       children: [
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEAF5F2),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: const Row(
+                            children: [
+                              ShiruMascot(
+                                size: 52,
+                                animate: false,
+                                mood: ShiruMood.friendly,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Sharing is easier when everyone is on the same page.',
+                                  style: TextStyle(
+                                    color: Color(0xFF176B68),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         Row(
                           children: [
                             Expanded(
