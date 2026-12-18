@@ -103,11 +103,63 @@ class _ShiruMascotState extends State<ShiruMascot>
       ),
     );
 
-    if (!widget.animate) return artwork;
+    // A small contextual badge makes each appearance feel intentional
+    // while keeping the approved puppy artwork and its identity untouched.
+    final moodIcon = switch (widget.mood) {
+      ShiruMood.welcoming => Icons.waving_hand_rounded,
+      ShiruMood.happy => Icons.favorite_rounded,
+      ShiruMood.celebrating => Icons.auto_awesome_rounded,
+      ShiruMood.thoughtful || ShiruMood.helpful => Icons.lightbulb_rounded,
+      ShiruMood.concerned => Icons.info_rounded,
+      ShiruMood.worried => Icons.warning_rounded,
+      ShiruMood.attentive => Icons.hearing_rounded,
+      ShiruMood.friendly => Icons.people_alt_rounded,
+      ShiruMood.sleepy => Icons.nights_stay_rounded,
+    };
+    final moodColor = switch (widget.mood) {
+      ShiruMood.worried => const Color(0xFFC85E55),
+      ShiruMood.concerned => const Color(0xFFD49A35),
+      ShiruMood.thoughtful || ShiruMood.helpful => const Color(0xFF6386C7),
+      ShiruMood.sleepy => const Color(0xFF7C83B8),
+      _ => const Color(0xFF168B7E),
+    };
+    final decoratedArtwork = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        artwork,
+        Positioned(
+          top: widget.size * .04,
+          right: widget.size * .03,
+          child: Container(
+            width: (widget.size * .22).clamp(25.0, 38.0),
+            height: (widget.size * .22).clamp(25.0, 38.0),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: .96),
+              shape: BoxShape.circle,
+              border: Border.all(color: moodColor.withValues(alpha: .22)),
+              boxShadow: [
+                BoxShadow(
+                  color: moodColor.withValues(alpha: .16),
+                  blurRadius: 9,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(
+              moodIcon,
+              size: widget.size * .12,
+              color: moodColor,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (!widget.animate) return decoratedArtwork;
 
     return AnimatedBuilder(
       animation: _controller,
-      child: artwork,
+      child: decoratedArtwork,
       builder: (context, child) {
         final value = _controller.value;
         final verticalTravel = switch (widget.mood) {
