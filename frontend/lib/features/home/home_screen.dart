@@ -745,19 +745,22 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  height: compact ? 82 : 102,
-                  width: mascotWidth,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(.10),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(.16)),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: ShiruMascot(
-                    size: compact ? 78 : 96,
-                    animate: true,
-                    fit: BoxFit.contain,
+                Builder(builder: (context) {
+                  final side = mascotWidth.clamp(76.0, 102.0).toDouble();
+                  return Container(
+                    width: side,
+                    height: side,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(.12),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: Colors.white.withOpacity(.22)),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: ShiruMascot(
+                      size: side - 8,
+                      animate: true,
+                      fit: BoxFit.contain,
                     mood: _budgetAmount <= 0
                         ? ShiruMood.welcoming
                         : progress >= 1
@@ -767,8 +770,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 : progress < .5
                                     ? ShiruMood.celebrating
                                     : ShiruMood.happy,
-                  ),
-                ),
+                    ),
+                  );
+                }),
                 const SizedBox(height: 7),
                 Text(
                   _budgetAmount > 0
