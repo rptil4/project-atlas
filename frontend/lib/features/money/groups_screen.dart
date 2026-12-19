@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
 import '../../core/utils/money_utils.dart';
+import '../auth/shiru_mascot.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -280,7 +281,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(24),
                       children: [
-                        const SizedBox(height: 100),
+                        const ShiruCoachNote(message: 'Trips, dinners and shared plans are easier when we keep the split clear.', mood: ShiruMood.friendly),
+                        const SizedBox(height: 40),
                         Icon(
                           Icons.groups_rounded,
                           size: 64,
@@ -307,9 +309,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   : ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                      itemCount: _groups.length,
+                      itemCount: _groups.length + 1,
                       itemBuilder: (context, index) {
-                        final group = _groups[index];
+                        if (index == 0) return const ShiruCoachNote(message: 'Let’s keep everyone’s share fair and easy to follow.', mood: ShiruMood.helpful);
+                        final group = _groups[index - 1];
 
                         final members = (group['members'] as List?) ?? [];
 
