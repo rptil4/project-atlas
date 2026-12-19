@@ -150,25 +150,47 @@ class ShiruCoachNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final side = height.clamp(76.0, 96.0).toDouble();
     return Container(
+      width: double.infinity,
       margin: const EdgeInsets.only(bottom: 18),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFFE8F6F3),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD5ECE7)),
+        border: Border.all(color: const Color(0xFFD5ECE7), width: 1),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            width: height * .78,
-            height: height,
-            child: ShiruMascot(size: height, mood: mood, animate: true),
+          SizedBox.square(
+            dimension: side,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: const Color(0xFFD9F3EE),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFC8E9E2)),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(15),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: ShiruMascot(
+                    size: side - 8,
+                    mood: mood,
+                    animate: true,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               message,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Color(0xFF176B68),
                 fontWeight: FontWeight.w600,
