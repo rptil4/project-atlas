@@ -105,8 +105,8 @@ class _ShiruMascotState extends State<ShiruMascot>
     // The source atlas is 1200x800. Each of its five columns and two rows
     // therefore has a 240x400 portrait cell (0.6 aspect ratio).
     return Align(
-      widthFactor: .6,
-      heightFactor: 1,
+      widthFactor: .2,
+      heightFactor: .5,
       alignment: Alignment(-1 + (column * .5), row == 0 ? -1 : 1),
       child: Image.asset(
         ShiruMascot.expressionAtlasPath,
