@@ -287,12 +287,7 @@ public GroupExpense createExpense(
         int participantCount =
                 uniqueParticipants.size();
 
-        long baseCents =
-                totalCents / participantCount;
-
-        long remainder =
-                totalCents % participantCount;
-
+        List<Long> allocations = GroupSplitMath.equalShares(totalCents, participantCount);
         List<GroupExpenseShare> shares =
                 new ArrayList<>();
 
@@ -311,9 +306,7 @@ public GroupExpense createExpense(
              *
              * This guarantees the total is exactly ?100.
              */
-            long cents =
-                    baseCents +
-                            (i < remainder ? 1 : 0);
+            long cents = allocations.get(i);
 
             GroupExpenseShare share =
                     new GroupExpenseShare();
@@ -326,10 +319,8 @@ public GroupExpense createExpense(
             if (personId != null) {
 
                 Person person =
-                        personRepository.findById(personId)
-                                .orElseThrow(() ->
-                                        new RuntimeException(
-                                                "Person not found"));
+                        personRepository.findByIdAndOwnerEmail(personId, CurrentAccount.email())
+                                .orElseThrow(() -> new RuntimeException("Person not found"));
 
                 share.setPerson(person);
             }
@@ -380,7 +371,7 @@ public GroupExpense createExpense(
                         "Invalid share");
             }
 
-            validateAmount(request.amount());
+            validateShareAmount(request.amount());
 
             Long personId =
                     request.personId();
@@ -417,10 +408,8 @@ public GroupExpense createExpense(
             if (personId != null) {
 
                 Person person =
-                        personRepository.findById(personId)
-                                .orElseThrow(() ->
-                                        new RuntimeException(
-                                                "Person not found"));
+                        personRepository.findByIdAndOwnerEmail(personId, CurrentAccount.email())
+                                .orElseThrow(() -> new RuntimeException("Person not found"));
 
                 share.setPerson(person);
             }
@@ -458,201 +447,57 @@ public GroupExpense createExpense(
     // BALANCES
     // =========================================================
 
-@Transactional(readOnly = true)
-public BalanceResponse calculateBalances(Long groupId) {
-
-    Group group = getGroup(groupId);
-
-    List<GroupExpense> expenses =
-            expenseRepository.findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(groupId, CurrentAccount.email());
-
-    Map<Long, Long> balances =
-            new LinkedHashMap<>();
-
-    // null = You
-    balances.put(null, 0L);
-
-    for (Person person : group.getMembers()) {
-        balances.put(person.getId(), 0L);
-    }
-
-    for (GroupExpense expense : expenses) {
-
-        // -----------------------------------------
-        // CREDIT THE PERSON WHO PAID
-        // -----------------------------------------
-
-        long paidCents = toCents(expense.getAmount());
-
-        Long payerId =
-                expense.getPaidBy() == null
-                        ? null
-                        : expense.getPaidBy().getId();
-
-        balances.put(
-                payerId,
-                balances.getOrDefault(payerId, 0L)
-                        + paidCents
-        );
-
-        // -----------------------------------------
-        // LOAD SHARES DIRECTLY FROM DATABASE
-        // -----------------------------------------
-
-        List<GroupExpenseShare> shares =
-                shareRepository.findAllByOwnerEmail(CurrentAccount.email())
-                        .stream()
-                        .filter(share ->
-                                share.getExpense() != null
-                                        && Objects.equals(
-                                        share.getExpense().getId(),
-                                        expense.getId()))
-                        .toList();
-
-        // -----------------------------------------
-        // SUBTRACT WHAT EACH PERSON OWES
-        // -----------------------------------------
-
-        for (GroupExpenseShare share : shares) {
-
-            Long personId =
-                    share.getPerson() == null
-                            ? null
-                            : share.getPerson().getId();
-
-            long shareCents =
-                    toCents(share.getAmount());
-
-            balances.put(
-                    personId,
-                    balances.getOrDefault(personId, 0L)
-                            - shareCents
-            );
+    @Transactional(readOnly = true)
+    public BalanceResponse calculateBalances(Long groupId) {
+        Group group = getGroup(groupId);
+        List<GroupExpense> expenses =
+                expenseRepository.findByGroupIdAndOwnerEmailOrderByCreatedAtDesc(
+                        groupId, CurrentAccount.email());
+        Map<Long, Long> balances = new LinkedHashMap<>();
+        Map<Long, String> displayNames = new LinkedHashMap<>();
+        balances.put(null, 0L);
+        displayNames.put(null, "You");
+        for (Person person : group.getMembers()) {
+            balances.put(person.getId(), 0L);
+            displayNames.put(person.getId(), person.getName());
         }
-    }
 
-    // -----------------------------------------
-    // BUILD BALANCE RESPONSE
-    // -----------------------------------------
-
-    List<BalanceItem> balanceItems =
-            new ArrayList<>();
-
-    for (Map.Entry<Long, Long> entry :
-            balances.entrySet()) {
-
-        balanceItems.add(
-                new BalanceItem(
-                        entry.getKey(),
-                        getDisplayName(
-                                group,
-                                entry.getKey()),
-                        fromCents(entry.getValue())
-                )
-        );
-    }
-
-    // -----------------------------------------
-    // SETTLEMENTS
-    // -----------------------------------------
-
-    List<Settlement> settlements =
-            calculateSettlements(group, balances);
-
-    return new BalanceResponse(
-            balanceItems,
-            settlements
-    );
-}
-    // =========================================================
-    // SIMPLIFIED SETTLEMENTS
-    // =========================================================
-
-    private List<Settlement> calculateSettlements(
-            Group group,
-            Map<Long, Long> balances) {
-
-        List<BalanceNode> creditors =
-                new ArrayList<>();
-
-        List<BalanceNode> debtors =
-                new ArrayList<>();
-
-        for (Map.Entry<Long, Long> entry :
-                balances.entrySet()) {
-
-            long amount = entry.getValue();
-
-            if (amount > 0) {
-
-                creditors.add(
-                        new BalanceNode(
-                                entry.getKey(),
-                                amount
-                        )
-                );
-
-            } else if (amount < 0) {
-
-                debtors.add(
-                        new BalanceNode(
-                                entry.getKey(),
-                                -amount
-                        )
-                );
+        // Load all account-owned shares once, rather than once per expense.
+        Map<Long, List<GroupExpenseShare>> sharesByExpense = new HashMap<>();
+        for (GroupExpenseShare share : shareRepository.findAllByOwnerEmail(CurrentAccount.email())) {
+            if (share.getExpense() != null && share.getExpense().getId() != null) {
+                sharesByExpense.computeIfAbsent(share.getExpense().getId(), ignored -> new ArrayList<>())
+                        .add(share);
             }
         }
 
-        List<Settlement> settlements =
-                new ArrayList<>();
+        for (GroupExpense expense : expenses) {
+            Long payerId = expense.getPaidBy() == null ? null : expense.getPaidBy().getId();
+            balances.merge(payerId, toCents(expense.getAmount()), Long::sum);
+            if (expense.getPaidBy() != null) displayNames.put(payerId, expense.getPaidBy().getName());
 
-        int creditorIndex = 0;
-        int debtorIndex = 0;
-
-        while (creditorIndex < creditors.size()
-                && debtorIndex < debtors.size()) {
-
-            BalanceNode creditor =
-                    creditors.get(creditorIndex);
-
-            BalanceNode debtor =
-                    debtors.get(debtorIndex);
-
-            long amount =
-                    Math.min(
-                            creditor.amount,
-                            debtor.amount
-                    );
-
-            settlements.add(
-                    new Settlement(
-                            debtor.id,
-                            getDisplayName(
-                                    group,
-                                    debtor.id
-                            ),
-                            creditor.id,
-                            getDisplayName(
-                                    group,
-                                    creditor.id
-                            ),
-                            fromCents(amount)
-                    )
-            );
-
-            creditor.amount -= amount;
-            debtor.amount -= amount;
-
-            if (creditor.amount == 0) {
-                creditorIndex++;
-            }
-
-            if (debtor.amount == 0) {
-                debtorIndex++;
+            for (GroupExpenseShare share :
+                    sharesByExpense.getOrDefault(expense.getId(), Collections.emptyList())) {
+                Long personId = share.getPerson() == null ? null : share.getPerson().getId();
+                balances.merge(personId, -toCents(share.getAmount()), Long::sum);
+                if (share.getPerson() != null) displayNames.put(personId, share.getPerson().getName());
             }
         }
 
-        return settlements;
+        List<BalanceItem> balanceItems = new ArrayList<>();
+        for (Map.Entry<Long, Long> entry : balances.entrySet()) {
+            balanceItems.add(new BalanceItem(entry.getKey(),
+                    displayNames.getOrDefault(entry.getKey(), "Unknown"),
+                    fromCents(entry.getValue())));
+        }
+        List<Settlement> settlements = new ArrayList<>();
+        for (GroupSplitMath.Transfer transfer : GroupSplitMath.settlements(balances)) {
+            settlements.add(new Settlement(
+                    transfer.fromId(), displayNames.getOrDefault(transfer.fromId(), "Unknown"),
+                    transfer.toId(), displayNames.getOrDefault(transfer.toId(), "Unknown"),
+                    fromCents(transfer.amountCents())));
+        }
+        return new BalanceResponse(balanceItems, settlements);
     }
 
     // =========================================================
@@ -692,10 +537,7 @@ public BalanceResponse calculateBalances(Long groupId) {
 
     private void validateAmount(Double amount) {
 
-        if (amount == null ||
-                amount <= 0 ||
-                Double.isNaN(amount) ||
-                Double.isInfinite(amount)) {
+        if (amount == null || amount <= 0 || !Double.isFinite(amount) || toCents(amount) <= 0) {
 
             throw new IllegalArgumentException(
                     "Amount must be greater than zero");
@@ -703,8 +545,13 @@ public BalanceResponse calculateBalances(Long groupId) {
     }
 
     private long toCents(Double amount) {
+        return GroupSplitMath.toCents(amount);
+    }
 
-        return Math.round(amount * 100);
+    private void validateShareAmount(Double amount) {
+        if (amount == null || !Double.isFinite(amount) || amount < 0) {
+            throw new IllegalArgumentException("Share amount must be zero or greater");
+        }
     }
 
     private Double fromCents(long cents) {
@@ -750,17 +597,4 @@ public BalanceResponse calculateBalances(Long groupId) {
     ) {
     }
 
-    private static class BalanceNode {
-
-        private final Long id;
-        private long amount;
-
-        private BalanceNode(
-                Long id,
-                long amount) {
-
-            this.id = id;
-            this.amount = amount;
-        }
-    }
 }
