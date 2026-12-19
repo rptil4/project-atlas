@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../auth/shiru_mascot.dart';
 
 import '../../core/services/financial_service.dart';
 
