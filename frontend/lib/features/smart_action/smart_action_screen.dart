@@ -5,6 +5,7 @@ import '../../core/services/expense_service.dart';
 import '../budget/recurring_bills_screen.dart';
 import '../payment_methods/payment_methods_screen.dart';
 import '../money/people_splits_screen.dart';
+import '../auth/shiru_mascot.dart';
 
 class SmartActionScreen extends StatelessWidget {
   const SmartActionScreen({super.key});
@@ -90,6 +91,7 @@ class SmartActionScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 36),
         children: [
+          const ShiruCoachNote(message: 'Tell me what you want to do. We’ll take it one small step at a time.', mood: ShiruMood.friendly),
           Text('Make a money move', style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.6)),
           const SizedBox(height: 6),
           Text('What would you like to add today?', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
