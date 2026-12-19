@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'manage_categories_screen.dart';
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 
 class CategoryBudgetScreen extends StatefulWidget {
   const CategoryBudgetScreen({super.key});
@@ -320,6 +321,7 @@ class _CategoryBudgetScreenState extends State<CategoryBudgetScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
+            const ShiruCoachNote(message: 'Pick the categories that matter. I’ll help you keep an eye on them.', mood: ShiruMood.helpful),
             if (_isLoading)
               const Padding(
                 padding: EdgeInsets.only(bottom: 12),
