@@ -14,10 +14,23 @@ class ShiruWelcomeGallery extends StatelessWidget {
       height: sceneHeight,
       width: double.infinity,
       child: Center(
-        child: ShiruMascot(
-          size: sceneHeight,
-          fit: BoxFit.contain,
-          mood: ShiruMood.welcoming,
+        child: SizedBox.square(
+          dimension: sceneHeight,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F6F3),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFD5ECE7)),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ShiruMascot(
+              size: sceneHeight - 16,
+              fit: BoxFit.contain,
+              mood: ShiruMood.welcoming,
+            ),
+          ),
         ),
       ),
     );
