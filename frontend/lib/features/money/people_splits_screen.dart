@@ -167,7 +167,7 @@ class _PeopleSplitsScreenState extends State<PeopleSplitsScreen> {
   }
 
   String _formatAmount(double amount) {
-    return '₹${amount.toStringAsFixed(0)}';
+    return '₹${amount.toStringAsFixed(2)}';
   }
 
   Future<void> _showPersonDialog({Map<String, dynamic>? person}) async {
@@ -673,7 +673,7 @@ class _SummaryCard extends StatelessWidget {
             Text(title, style: Theme.of(context).textTheme.bodyMedium),
             const SizedBox(height: 4),
             Text(
-              '₹${amount.toStringAsFixed(0)}',
+              '₹${amount.toStringAsFixed(2)}',
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
@@ -711,9 +711,9 @@ class _PersonCard extends StatelessWidget {
     if (!positive && !negative) {
       balanceText = 'Settled up';
     } else if (positive) {
-      balanceText = 'They owe you ₹${balance.abs().toStringAsFixed(0)}';
+      balanceText = 'They owe you ₹${balance.abs().toStringAsFixed(2)}';
     } else {
-      balanceText = 'You owe them ₹${balance.abs().toStringAsFixed(0)}';
+      balanceText = 'You owe them ₹${balance.abs().toStringAsFixed(2)}';
     }
 
     return Card(

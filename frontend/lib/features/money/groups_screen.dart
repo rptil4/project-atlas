@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
+import '../../core/utils/money_utils.dart';
 
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -529,7 +530,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen> {
                                   'Paid by ${expense['paidBy'] ?? 'You'}',
                                 ),
                                 trailing: Text(
-                                  '?${amount.toStringAsFixed(0)}',
+                                  '?${amount.toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -616,74 +617,56 @@ class _AddGroupExpenseScreenState extends State<AddGroupExpenseScreen> {
 
   Future<void> _save() async {
     final description = _descriptionController.text.trim();
-    final amount = double.tryParse(_amountController.text.trim());
+    final amountPaise = MoneyUtils.parsePaise(_amountController.text);
+    final amount = amountPaise == null ? null : amountPaise / 100.0;
 
     if (description.isEmpty) {
       _showError('Enter what the expense was for.');
       return;
     }
-
-    if (amount == null || amount <= 0) {
-      _showError('Enter a valid amount.');
+    if (amountPaise == null || amountPaise <= 0) {
+      _showError('Enter a valid amount (up to two decimal places).');
       return;
     }
-
     if (_participants.isEmpty) {
       _showError('Select at least one participant.');
       return;
     }
 
-    List<Map<String, dynamic>> shares = [];
-
+    final List<Map<String, dynamic>> shares = [];
     if (_splitType == 'CUSTOM') {
-      double total = 0;
-
+      var totalPaise = 0;
       for (final personId in _participants) {
-        final value = double.tryParse(_customController(personId).text.trim());
-
-        if (value == null || value < 0) {
-          _showError('Enter a valid share for everyone.');
+        final sharePaise = MoneyUtils.parsePaise(_customController(personId).text);
+        if (sharePaise == null) {
+          _showError('Enter a valid share (zero or more, up to two decimals) for everyone.');
           return;
         }
-
-        total += value;
-
-        shares.add({'personId': personId, 'amount': value});
+        totalPaise += sharePaise;
+        shares.add({'personId': personId, 'amount': sharePaise / 100.0});
       }
-
-      if ((total - amount).abs() > 0.01) {
-        _showError(
-          'Custom shares must add up to ?${amount.toStringAsFixed(2)}.',
-        );
+      if (totalPaise != amountPaise) {
+        _showError('Custom shares must add up to ' + MoneyUtils.formatRupees(amount!) + '.');
         return;
       }
     }
 
-    setState(() {
-      _saving = true;
-    });
-
+    setState(() { _saving = true; });
     try {
       await _service.createGroupExpense(
         groupId: _groupId,
         description: description,
-        amount: amount,
+        amount: amount!,
         paidByPersonId: _paidBy,
         splitType: _splitType,
         participantIds: _participants.toList(),
         shares: shares,
       );
-
       if (!mounted) return;
-
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
-
-      setState(() {
-        _saving = false;
-      });
-
+      setState(() { _saving = false; });
       _showError(e.toString());
     }
   }
@@ -865,7 +848,7 @@ class _BalancesSheet extends StatelessWidget {
 
   String _amount(dynamic value) {
     final amount = (value as num?)?.toDouble() ?? 0;
-    return '?${amount.abs().toStringAsFixed(0)}';
+    return '?${amount.abs().toStringAsFixed(2)}';
   }
 
   @override
@@ -932,7 +915,7 @@ class _BalancesSheet extends StatelessWidget {
                     leading: const Icon(Icons.swap_horiz_rounded),
                     title: Text('$from ? $to'),
                     trailing: Text(
-                      '?${amount.toStringAsFixed(0)}',
+                      '?${amount.toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
