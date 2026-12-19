@@ -351,6 +351,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            const ShiruCoachNote(message: 'Tell me what this expense was for. I’ll help keep the details tidy.', mood: ShiruMood.attentive),
             const Text('Amount', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             TextField(
