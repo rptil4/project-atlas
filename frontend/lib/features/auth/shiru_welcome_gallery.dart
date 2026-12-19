@@ -17,7 +17,6 @@ class ShiruWelcomeGallery extends StatelessWidget {
         child: SizedBox.square(
           dimension: sceneHeight,
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 8),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: const Color(0xFFE8F6F3),
