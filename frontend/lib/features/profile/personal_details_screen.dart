@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/services/auth_service.dart';
 import '../../core/services/auth_state.dart';
+import 'profile_avatar.dart';
 
 class PersonalDetailsScreen extends StatefulWidget {
   const PersonalDetailsScreen({super.key});
@@ -20,7 +21,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
   final _cityController = TextEditingController();
 
   String? _dateOfBirth;
-  String _profileEmoji = '🙂';
+  String _profileAvatar = 'woman';
   bool _loading = true;
   bool _saving = false;
 
@@ -41,7 +42,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       _occupationController.text = prefs.getString('profile_occupation') ?? '';
       _cityController.text = prefs.getString('profile_city') ?? '';
       _dateOfBirth = prefs.getString('profile_dob');
-      _profileEmoji = prefs.getString('profile_emoji') ?? '🙂';
+      _profileAvatar = prefs.getString('profile_avatar') ?? 'woman';
       _loading = false;
     });
   }
@@ -107,7 +108,9 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString('profile_name', _nameController.text.trim());
-    await prefs.setString('profile_emoji', _profileEmoji);
+    await prefs.setString('profile_avatar', _profileAvatar);
+    // Keep the legacy preference in sync for older screens/builds.
+    await prefs.setString('profile_emoji', ProfileAvatar.emojiFor(_profileAvatar));
 
     await prefs.setString('profile_email', _emailController.text.trim());
 
@@ -193,34 +196,53 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
               Center(
                 child: Column(
                   children: [
-                    Container(
-                      width: 88,
-                      height: 88,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE7F5F4),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(_profileEmoji, style: const TextStyle(fontSize: 43)),
-                      ),
+                    ProfileAvatar(
+                      avatarId: _profileAvatar,
+                      size: 92,
+                      showBorder: true,
                     ),
                     const SizedBox(height: 10),
-                    const Text('Profile icon', style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 10),
+                    const Text(
+                      'Choose your profile picture',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 12),
                     Wrap(
                       alignment: WrapAlignment.center,
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        '🌿', '☕', '🌙', '✨', '🪴', '🧭',
-                        '🪷', '🐚', '🎧', '📚', '🏔️', '🌊',
-                      ].map((emoji) => ChoiceChip(
-                            label: Text(emoji, style: const TextStyle(fontSize: 21)),
-                            selected: _profileEmoji == emoji,
-                            onSelected: (_) => setState(() => _profileEmoji = emoji),
-                            showCheckmark: false,
-                            padding: const EdgeInsets.all(5),
-                          )).toList(),
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: ProfileAvatar.options.map((option) {
+                        final selected = _profileAvatar == option.id;
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => setState(() => _profileAvatar = option.id),
+                          child: Container(
+                            width: 92,
+                            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 5),
+                            decoration: BoxDecoration(
+                              color: selected ? const Color(0xFFE3F3F0) : Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: selected ? const Color(0xFF167D7F) : const Color(0xFFE2EAE8),
+                                width: selected ? 2 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                ProfileAvatar(avatarId: option.id, size: 48),
+                                const SizedBox(height: 5),
+                                Text(
+                                  option.label,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   ],
                 ),
