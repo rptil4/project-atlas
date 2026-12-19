@@ -1,21 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Contextual emotional state for the one canonical Shiru character.
+/// Emotional states for the single, consistent Shiru character.
 enum ShiruMood {
-  welcoming,
-  happy,
-  celebrating,
-  thoughtful,
-  concerned,
-  worried,
-  helpful,
-  attentive,
-  friendly,
-  sleepy,
+  welcoming, happy, celebrating, thoughtful, concerned,
+  worried, helpful, attentive, friendly, sleepy,
 }
 
-/// Shared renderer for Shiru's approved 5-column x 2-row expression atlas.
-/// Each mood selects a different cell while retaining the same puppy design.
+/// Renders one of the ten individually uploaded Shiru expression portraits.
+/// Each portrait is a separate asset; the old sprite-sheet crop is not used.
 class ShiruMascot extends StatefulWidget {
   const ShiruMascot({
     super.key,
@@ -32,35 +24,32 @@ class ShiruMascot extends StatefulWidget {
 
   static const String assetPath =
       'assets/images/Cheerful White Puppy with Teal S Tag.webp';
-  static const String expressionAtlasPath =
-      'assets/images/shiru/shiru_mood_atlas.webp';
 
-  /// The uploaded atlas is ordered left-to-right, top-to-bottom.
-  int get moodCellIndex => switch (mood) {
-        ShiruMood.welcoming => 0,
-        ShiruMood.happy => 1,
-        ShiruMood.celebrating => 2,
-        ShiruMood.thoughtful => 3,
-        ShiruMood.worried => 4,
-        ShiruMood.concerned => 5,
-        ShiruMood.friendly => 6,
-        ShiruMood.attentive => 7,
-        ShiruMood.sleepy => 8,
-        ShiruMood.helpful => 9,
-      };
+  String get expressionAsset => switch (mood) {
+    ShiruMood.welcoming => 'assets/images/shiru/shiru_mood_atlas1.webp',
+    ShiruMood.happy => 'assets/images/shiru/shiru_mood_atlas2.webp',
+    ShiruMood.celebrating => 'assets/images/shiru/shiru_mood_atlas3.webp',
+    ShiruMood.thoughtful => 'assets/images/shiru/shiru_mood_atlas4.webp',
+    ShiruMood.worried => 'assets/images/shiru/shiru_mood_atlas5.webp',
+    ShiruMood.concerned => 'assets/images/shiru/shiru_mood_atlas6.webp',
+    ShiruMood.friendly => 'assets/images/shiru/shiru_mood_atlas7.webp',
+    ShiruMood.attentive => 'assets/images/shiru/shiru_mood_atlas8.webp',
+    ShiruMood.sleepy => 'assets/images/shiru/shiru_mood_atlas9.webp',
+    ShiruMood.helpful => 'assets/images/shiru/shiru_mood_atlas10.webp',
+  };
 
   String get moodDescription => switch (mood) {
-        ShiruMood.welcoming => 'welcoming',
-        ShiruMood.happy => 'happy',
-        ShiruMood.celebrating => 'celebrating',
-        ShiruMood.thoughtful => 'thinking',
-        ShiruMood.concerned => 'concerned',
-        ShiruMood.worried => 'worried but encouraging',
-        ShiruMood.helpful => 'helpful',
-        ShiruMood.attentive => 'listening',
-        ShiruMood.friendly => 'friendly',
-        ShiruMood.sleepy => 'sleepy',
-      };
+    ShiruMood.welcoming => 'welcoming',
+    ShiruMood.happy => 'happy',
+    ShiruMood.celebrating => 'celebrating',
+    ShiruMood.thoughtful => 'thinking',
+    ShiruMood.concerned => 'concerned',
+    ShiruMood.worried => 'worried but encouraging',
+    ShiruMood.helpful => 'helpful',
+    ShiruMood.attentive => 'listening',
+    ShiruMood.friendly => 'friendly',
+    ShiruMood.sleepy => 'sleepy',
+  };
 
   @override
   State<ShiruMascot> createState() => _ShiruMascotState();
@@ -97,81 +86,98 @@ class _ShiruMascotState extends State<ShiruMascot>
     super.dispose();
   }
 
-  Widget _expressionArtwork() {
-    final index = widget.moodCellIndex;
-    final column = index % 5;
-    final row = index ~/ 5;
-
-    // The source atlas is 1200x800. Each of its five columns and two rows
-    // therefore has a 240x400 portrait cell (0.6 aspect ratio).
-    return Align(
-      widthFactor: .2,
-      heightFactor: .5,
-      alignment: Alignment(-1 + (column * .5), row == 0 ? -1 : 1),
-      child: Image.asset(
-        ShiruMascot.expressionAtlasPath,
-        width: widget.size * 3,
-        height: widget.size * 2,
-        fit: BoxFit.fill,
+  @override
+  Widget build(BuildContext context) {
+    final artwork = Image.asset(
+      widget.expressionAsset,
+      width: widget.size,
+      height: widget.size,
+      fit: widget.fit,
+      alignment: Alignment.center,
+      semanticLabel: 'Shiru, the ${widget.moodDescription} fluffy white puppy',
+      errorBuilder: (context, error, stackTrace) => Image.asset(
+        ShiruMascot.assetPath,
+        width: widget.size,
+        height: widget.size,
+        fit: widget.fit,
         semanticLabel: 'Shiru, the ${widget.moodDescription} fluffy white puppy',
-        errorBuilder: (context, error, stackTrace) => Image.asset(
-          ShiruMascot.assetPath,
-          width: widget.size * .6,
-          height: widget.size,
-          fit: widget.fit,
-          semanticLabel: 'Shiru, the ${widget.moodDescription} fluffy white puppy',
-          errorBuilder: (context, error, stackTrace) => Container(
-            width: widget.size * .6,
-            height: widget.size,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: Color(0xFFEAF5F2),
-              shape: BoxShape.circle,
-            ),
-            child: const Text(
-              'S',
-              style: TextStyle(
-                color: Color(0xFF176B68),
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+        errorBuilder: (_, __, ___) => Container(
+          width: widget.size * .72,
+          height: widget.size * .72,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: Color(0xFFEAF5F2),
+            shape: BoxShape.circle,
           ),
+          child: const Text('S', style: TextStyle(
+            color: Color(0xFF176B68), fontSize: 34, fontWeight: FontWeight.w800,
+          )),
         ),
       ),
     );
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final artwork = _expressionArtwork();
     if (!widget.animate) return artwork;
-
     return AnimatedBuilder(
       animation: _controller,
       child: artwork,
       builder: (context, child) {
-        final value = _controller.value;
-        final verticalTravel = switch (widget.mood) {
-          ShiruMood.celebrating => 8.0,
-          ShiruMood.worried || ShiruMood.concerned => 1.5,
-          ShiruMood.sleepy => 1.0,
-          _ => 3.5,
-        };
-        final rotation = switch (widget.mood) {
-          ShiruMood.thoughtful || ShiruMood.helpful => .012,
-          ShiruMood.worried || ShiruMood.concerned => .006,
-          ShiruMood.celebrating => .035,
-          _ => .025,
+        final travel = switch (widget.mood) {
+          ShiruMood.celebrating => 5.0,
+          ShiruMood.worried || ShiruMood.concerned || ShiruMood.sleepy => 1.0,
+          _ => 2.5,
         };
         return Transform.translate(
-          offset: Offset(0, -verticalTravel * value),
-          child: Transform.rotate(
-            angle: (value - .5) * rotation,
-            child: child,
-          ),
+          offset: Offset(0, -travel * _controller.value),
+          child: child,
         );
       },
+    );
+  }
+}
+
+/// A compact, contextual Shiru companion used at the top of feature screens.
+class ShiruCoachNote extends StatelessWidget {
+  const ShiruCoachNote({
+    super.key,
+    required this.message,
+    this.mood = ShiruMood.friendly,
+    this.height = 92,
+  });
+
+  final String message;
+  final ShiruMood mood;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F6F3),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFD5ECE7)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: height * .78,
+            height: height,
+            child: ShiruMascot(size: height, mood: mood, animate: true),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Color(0xFF176B68),
+                fontWeight: FontWeight.w600,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

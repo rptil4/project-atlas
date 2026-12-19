@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../auth/shiru_mascot.dart';
 
 import '../../core/services/financial_service.dart';
 
@@ -210,9 +211,10 @@ class _RecurringBillsScreenState extends State<RecurringBillsScreen> {
               onRefresh: _loadBills,
               child: ListView.builder(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-                itemCount: _bills.length,
+                itemCount: _bills.length + 1,
                 itemBuilder: (context, index) {
-                  final bill = _bills[index];
+                  if (index == 0) return const ShiruCoachNote(message: 'I’ll help you stay ahead of rent, subscriptions and regular bills.', mood: ShiruMood.thoughtful);
+                  final bill = _bills[index - 1];
 
                   return _billCard(bill);
                 },
@@ -228,6 +230,7 @@ class _RecurringBillsScreenState extends State<RecurringBillsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            const ShiruCoachNote(message: 'Let’s add your regular bills once, so they are easier to remember.', mood: ShiruMood.helpful),
             Container(
               width: 76,
               height: 76,

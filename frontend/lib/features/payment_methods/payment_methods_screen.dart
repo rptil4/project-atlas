@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 
 class PaymentMethodsScreen extends StatefulWidget {
   const PaymentMethodsScreen({super.key});
@@ -276,7 +277,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                   ? ListView(
                       padding: const EdgeInsets.all(24),
                       children: [
-                        const SizedBox(height: 100),
+                        const ShiruCoachNote(message: 'Choose how you pay so every expense has a clear trail.', mood: ShiruMood.attentive),
+                        const SizedBox(height: 36),
                         Icon(
                           Icons.account_balance_wallet_outlined,
                           size: 56,
@@ -302,10 +304,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
-                      itemCount: _methods.length,
+                      itemCount: _methods.length + 1,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
-                        final method = _methods[index];
+                        if (index == 0) return const ShiruCoachNote(message: 'Cash, UPI, bank or card — let’s keep your payment methods organised.', mood: ShiruMood.helpful);
+                        final method = _methods[index - 1];
 
                         final name = method['name'] as String? ?? '';
                         final type = method['type'] as String? ?? '';

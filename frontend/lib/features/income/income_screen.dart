@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 
 class IncomeScreen extends StatefulWidget {
   const IncomeScreen({super.key});
@@ -239,6 +240,7 @@ class _IncomeScreenState extends State<IncomeScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
+                  const ShiruCoachNote(message: 'Every bit coming in deserves a place in your money picture.', mood: ShiruMood.celebrating),
                   _buildMonthSelector(theme),
                   const SizedBox(height: 20),
                   _buildTotalCard(theme),
