@@ -65,6 +65,16 @@ flutter:
     - assets/images/shiru/5.webp
     - assets/images/shiru/6.webp
     - assets/images/shiru/shiru_mood_atlas.webp
+    - assets/images/shiru/shiru_mood_atlas10.webp
+    - assets/images/shiru/shiru_mood_atlas9.webp
+    - assets/images/shiru/shiru_mood_atlas8.webp
+    - assets/images/shiru/shiru_mood_atlas7.webp
+    - assets/images/shiru/shiru_mood_atlas6.webp
+    - assets/images/shiru/shiru_mood_atlas5.webp
+    - assets/images/shiru/shiru_mood_atlas4.webp
+    - assets/images/shiru/shiru_mood_atlas3.webp
+    - assets/images/shiru/shiru_mood_atlas2.webp
+    - assets/images/shiru/shiru_mood_atlas1.webp
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
