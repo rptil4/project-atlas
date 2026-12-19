@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'add_expense_screen.dart';
 import '../smart_action/smart_action_screen.dart';
 import '../../core/services/financial_service.dart';
+import '../auth/shiru_mascot.dart';
 
 class ExpenseHistoryScreen extends StatefulWidget {
   const ExpenseHistoryScreen({super.key});
@@ -193,6 +194,7 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen> {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          const ShiruCoachNote(message: 'No judgement here. Let’s understand where your money went.', mood: ShiruMood.thoughtful),
           _buildSummary(),
           const SizedBox(height: 16),
           _buildMonthSelector(),
