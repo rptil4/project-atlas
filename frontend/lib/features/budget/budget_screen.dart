@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/financial_service.dart';
 import 'category_budget_screen.dart';
+import '../auth/shiru_mascot.dart';
 
 class BudgetScreen extends StatefulWidget {
   final String month;
@@ -159,6 +160,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const ShiruCoachNote(message: 'Let’s make a budget that feels realistic and easy to follow.', mood: ShiruMood.thoughtful),
                   Text(
                     'Set your monthly spending limit',
                     style: Theme.of(context).textTheme.headlineSmall
