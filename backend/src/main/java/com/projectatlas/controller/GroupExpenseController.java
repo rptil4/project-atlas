@@ -55,7 +55,7 @@ public class GroupExpenseController {
                         request.paidByPersonId(),
                         request.splitType(),
                         request.participantIds(),
-                        request.shares()
+                        (request.shares() == null ? List.<ShareRequestInput>of() : request.shares())
                                 .stream()
                                 .map(share ->
                                         new ShareRequest(
