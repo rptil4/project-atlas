@@ -1,7 +1,24 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_atlas/features/auth/shiru_mascot.dart';
 
 void main() {
+  testWidgets('Shiru coach note expands when tapped', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: ShiruCoachNote(
+          message: 'Let’s make a plan.',
+          expandedMessage: 'A little progress adds up.',
+        ),
+      ),
+    ));
+
+    expect(find.text('A little progress adds up.'), findsNothing);
+    await tester.tap(find.text('Let’s make a plan.'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('A little progress adds up.'), findsOneWidget);
+  });
+
   group('Shiru individual expression asset mapping', () {
     test('maps each mood to its own uploaded portrait', () {
       const expected = <ShiruMood, String>{
