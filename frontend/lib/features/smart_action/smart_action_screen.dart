@@ -319,6 +319,7 @@ class _ExpenseScreenState extends State<ExpenseScreen> {
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
+        createdAt: DateTime.now(),
       );
 
       if (!mounted) return;
