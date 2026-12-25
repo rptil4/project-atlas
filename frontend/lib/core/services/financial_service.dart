@@ -21,6 +21,7 @@ class FinancialService {
     required double amount,
     required String source,
     String? note,
+    required DateTime createdAt,
   }) async {
     final response = await ApiClient.post(
       Uri.parse('$_baseUrl/incomes'),
