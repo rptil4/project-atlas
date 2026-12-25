@@ -147,8 +147,15 @@ class _AuthScreenState extends State<AuthScreen> {
                           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                         ),
                       ),
-                      validator: (v) => (v == null || v.isEmpty || (_register && v.length < 12))
-                          ? (_register ? 'Use at least 12 characters' : 'Enter your password') : null,
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Enter your password';
+                        if (!_register) return null;
+                        if (v.length < 12 || v.length > 72) return 'Use 12–72 characters';
+                        if (!RegExp(r'(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9])').hasMatch(v)) {
+                          return 'Include at least one letter, one number and one special character';
+                        }
+                        return null;
+                      },
                       onFieldSubmitted: (_) => _submit(),
                     ),
                     if (_error != null) ...[
