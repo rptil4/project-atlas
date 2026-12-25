@@ -111,7 +111,7 @@ class _IncomeScreenState extends State<IncomeScreen> {
   Future<void> _showAddIncomeDialog() async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (_) => const _IncomeDialog(),
+      builder: (_) => _IncomeDialog(initialDate: DateTime(_selectedMonth.year, _selectedMonth.month, 1)),
     );
 
     if (result == null) return;
@@ -121,6 +121,7 @@ class _IncomeScreenState extends State<IncomeScreen> {
         amount: result['amount'] as double,
         source: result['source'] as String,
         note: result['note'] as String?,
+        createdAt: result['createdAt'] as DateTime,
       );
 
       if (!mounted) return;
@@ -391,18 +392,36 @@ class _IncomeScreenState extends State<IncomeScreen> {
 }
 
 class _IncomeDialog extends StatefulWidget {
-  const _IncomeDialog();
+  final DateTime initialDate;
+  const _IncomeDialog({required this.initialDate});
 
   @override
   State<_IncomeDialog> createState() => _IncomeDialogState();
 }
 
 class _IncomeDialogState extends State<_IncomeDialog> {
+  late DateTime _incomeDate;
   final _formKey = GlobalKey<FormState>();
 
   final _amountController = TextEditingController();
   final _sourceController = TextEditingController();
   final _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _incomeDate = widget.initialDate;
+  }
+
+  Future<void> _selectIncomeDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _incomeDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null && mounted) setState(() => _incomeDate = picked);
+  }
 
   @override
   void dispose() {
@@ -421,6 +440,7 @@ class _IncomeDialogState extends State<_IncomeDialog> {
       'note': _noteController.text.trim().isEmpty
           ? null
           : _noteController.text.trim(),
+      'createdAt': DateTime(_incomeDate.year, _incomeDate.month, _incomeDate.day, 12),
     });
   }
 
@@ -454,6 +474,15 @@ class _IncomeDialogState extends State<_IncomeDialog> {
                 },
               ),
               const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: const Text('Income date'),
+                subtitle: Text('${_incomeDate.day}/${_incomeDate.month}/${_incomeDate.year}'),
+                trailing: const Icon(Icons.edit_calendar_outlined),
+                onTap: _selectIncomeDate,
+              ),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _sourceController,
                 decoration: const InputDecoration(
