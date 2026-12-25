@@ -21,11 +21,12 @@ class FinancialService {
     required double amount,
     required String source,
     String? note,
+    required DateTime createdAt,
   }) async {
     final response = await ApiClient.post(
       Uri.parse('$_baseUrl/incomes'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'amount': amount, 'source': source, 'note': note}),
+      body: jsonEncode({'amount': amount, 'source': source, 'note': note, 'createdAt': createdAt.toIso8601String()}),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
