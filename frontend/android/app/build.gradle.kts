@@ -46,6 +46,13 @@ if (releaseTaskRequested) {
 }
 
 android {
+    // Release lint currently crashes inside the third-party firebase_core analyzer
+    // (NoSuchMethodError: java.util.List.removeLast). Keep normal compilation and
+    // Flutter tests enabled while bypassing this broken release-only lint task.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     namespace = "com.projectatlas.project_atlas"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
