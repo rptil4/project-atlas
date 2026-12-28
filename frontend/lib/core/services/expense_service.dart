@@ -10,11 +10,12 @@ class ExpenseService {
     required String category,
     int? paymentMethodId,
     String? note,
+    required DateTime createdAt,
   }) async {
     final response = await ApiClient.post(
       Uri.parse('$_baseUrl/expenses'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'amount': amount, 'category': category, 'paymentMethodId': paymentMethodId, 'note': note}),
+      body: jsonEncode({'amount': amount, 'category': category, 'paymentMethodId': paymentMethodId, 'note': note, 'createdAt': createdAt.toIso8601String()}),
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
