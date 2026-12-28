@@ -561,6 +561,7 @@ class _IncomeScreenState extends State<IncomeScreen> {
         note: _noteController.text.trim().isEmpty
             ? null
             : _noteController.text.trim(),
+        createdAt: DateTime.now(),
       );
 
       if (!mounted) return;
