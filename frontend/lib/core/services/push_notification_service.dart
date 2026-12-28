@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import '../../firebase_options.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final GlobalKey<ScaffoldMessengerState> shiruScaffoldMessengerKey =
@@ -22,7 +24,11 @@ class PushNotificationService {
   static Future<void> initialize() async {
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
+        if (kIsWeb) {
+          await Firebase.initializeApp(options: ShiruFirebaseOptions.web);
+        } else {
+          await Firebase.initializeApp();
+        }
       }
       FirebaseMessaging.onBackgroundMessage(
         shiruFirebaseMessagingBackgroundHandler,
