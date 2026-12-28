@@ -1,0 +1,59 @@
+name: Build Shiru for iOS Simulator
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/build-ios-simulator.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-build
+  cancel-in-progress: true
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show toolchain
+        run: |
+          flutter --version
+          xcodebuild -version
+
+      - name: Install Flutter dependencies
+        working-directory: frontend
+        run: flutter pub get
+
+      - name: Run Flutter tests
+        working-directory: frontend
+        run: flutter test
+
+      - name: Build iOS simulator app (iPhone and iPad)
+        working-directory: frontend
+        run: flutter build ios --simulator --no-codesign
+
+      - name: Package simulator app
+        run: |
+          APP_PATH="frontend/build/ios/iphonesimulator/Runner.app"
+          test -d "$APP_PATH" || { echo "::error::Simulator app was not produced at $APP_PATH"; exit 1; }
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" Shiru-iOS-Simulator.zip
+
+      - name: Upload simulator build
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiru-ios-simulator
+          path: Shiru-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 30
